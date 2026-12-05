@@ -97,28 +97,15 @@ vendor/bin/typo3 styleguide:generate
 # Create test images (needed before FAL registration)
 mkdir -p public/fileadmin/user_upload
 
-# Create Netresearch logo SVG with "RTE CKEditor Image Demo" text for header
-cat > public/fileadmin/user_upload/netresearch-logo.svg << 'LOGOEOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 380 50" xmlns="http://www.w3.org/2000/svg">
-  <title>RTE CKEditor Image Demo</title>
-  <!-- Netresearch [n] symbol scaled to 50px height -->
-  <g transform="scale(0.167) translate(0, 0)">
-    <path fill="#2999a4" d="M209.6,0V31.62h32.77a26.38,26.38,0,0,1,26.44,26.43V242a26.38,26.38,0,0,1-26.44,26.44H209.6V300h47.93a42.77,42.77,0,0,0,42.86-42.86V42.89A42.76,42.76,0,0,0,257.53,0ZM43.25,0A42.76,42.76,0,0,0,.39,42.89V257.18A42.76,42.76,0,0,0,43.25,300H91.18V268.46H58.4A26.38,26.38,0,0,1,32,242v-184A26.37,26.37,0,0,1,58.4,31.62H91.18V0Z" transform="translate(-0.39 -0.04)"/>
-    <path fill="#595a62" d="M221.44,120.41c0-34.48-13.94-57.82-48.93-57.82-26.62,0-48.54,7.74-64.17,26.56l-.7-22.06-28.31.06V232.94h31.59V124.69c7.14-18.38,32.14-34.8,53-34.5,27.38.4,25.2,26.24,26,45.81v96.94h31.58" transform="translate(-0.39 -0.04)"/>
-  </g>
-  <!-- "RTE CKEditor Image Demo" text -->
-  <text x="60" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#2F99A4">RTE CKEditor Image Demo</text>
-</svg>
-LOGOEOF
+# Copy the Lufox logo (lufox_horizontal_schwarz-blau.svg from the Lufox brand package) for the header
+cp "/var/www/$EXTENSION_KEY/.ddev/assets/lufox-logo.svg" public/fileadmin/user_upload/lufox-logo.svg
 
-# Create branded demo images using Netresearch and TYPO3 colors
-# NR Teal: #2F99A4, NR Orange: #FF4D00, TYPO3 Orange: #FF8700
+# Create branded demo images using Lufox and TYPO3 colors
+# Lufox blue: #2563EB, Lufox ink: #15171C, ink-muted: #3D4048, TYPO3 Orange: #FF8700
 if command -v convert &> /dev/null; then
-    # Main block image - TYPO3 branded (orange gradient)
+    # Main block image - TYPO3 branded (orange)
     convert -size ${TEST_IMAGE_WIDTH}x${TEST_IMAGE_HEIGHT} \
-        -define gradient:angle=135 \
-        gradient:'#FF8700'-'#FF4D00' \
+        xc:'#FF8700' \
         -pointsize 72 \
         -fill white -gravity center \
         -annotate +0-50 'TYPO3' \
@@ -126,45 +113,44 @@ if command -v convert &> /dev/null; then
         -annotate +0+50 'Click to Enlarge Demo' \
         public/fileadmin/user_upload/example.jpg
 
-    # Small inline image - Netresearch branded (teal with [n] logo)
+    # Small inline image - Lufox branded (blue with LF)
     convert -size 100x75 \
-        xc:'#2F99A4' \
+        xc:'#2563EB' \
         -pointsize 28 \
         -fill white -gravity center \
-        -annotate +0+0 '[n]' \
+        -annotate +0+0 'LF' \
         public/fileadmin/user_upload/inline-small.jpg
 
-    # Medium image - Netresearch teal gradient
+    # Medium image - Lufox blue
     convert -size 400x300 \
-        -define gradient:angle=45 \
-        gradient:'#2F99A4'-'#1a5a5f' \
+        xc:'#2563EB' \
         -pointsize 36 \
         -fill white -gravity center \
-        -annotate +0-30 'Netresearch' \
+        -annotate +0-30 'Lufox' \
         -pointsize 18 \
         -annotate +0+30 'Image Demo' \
         public/fileadmin/user_upload/medium.jpg
 
-    # Icon-sized image - NR Orange with [n]
+    # Icon-sized image - Lufox ink with LF
     convert -size 32x32 \
-        xc:'#FF4D00' \
+        xc:'#15171C' \
         -pointsize 16 \
         -fill white -gravity center \
-        -annotate +0+0 '[n]' \
+        -annotate +0+0 'LF' \
         public/fileadmin/user_upload/icon.jpg
 
     # Additional demo images for edge cases (replacing external placeholder.com URLs)
-    # External image placeholder - Netresearch teal
+    # External image placeholder - Lufox blue
     convert -size 300x200 \
-        xc:'#2F99A4' \
+        xc:'#2563EB' \
         -pointsize 24 \
         -fill white -gravity center \
         -annotate +0+0 'External Image' \
         public/fileadmin/user_upload/external-placeholder.jpg
 
-    # No caption demo - Netresearch orange
+    # No caption demo - Lufox ink-muted
     convert -size 250x150 \
-        xc:'#FF4D00' \
+        xc:'#3D4048' \
         -pointsize 20 \
         -fill white -gravity center \
         -annotate +0+0 'No Caption' \
@@ -253,7 +239,7 @@ INSERT INTO sys_file_metadata (pid, tstamp, crdate, file, width, height) VALUES 
 UPDATE sys_template SET
     constants = 'page.logo.file =
 page.logo.fileInverted =
-page.logo.header = Netresearch
+page.logo.header = Lufox
 page.logo.subheader = RTE CKEditor Image Demo',
     include_static_file = 'EXT:bootstrap_package/Configuration/TypoScript/,EXT:bootstrap_package/Configuration/TypoScript/ContentElement/,EXT:fluid_styled_content/Configuration/TypoScript/,EXT:rte_ckeditor_image/Configuration/TypoScript/',
     config = 'lib.contentElement.settings.media.popup.linkClass = lightbox
@@ -280,14 +266,14 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 '<div class="container py-4">
 <div class="text-center mb-5">
-<h1 class="display-5 fw-bold" style="color: #2F99A4;">RTE CKEditor Image</h1>
+<h1 class="display-5 fw-bold" style="color: #2563EB;">RTE CKEditor Image</h1>
 <p class="lead text-muted">Advanced image handling for CKEditor 5 in TYPO3</p>
 </div>
 <div class="row g-4 mb-5">
 <div class="col-md-6 col-lg-3">
 <div class="card h-100 border-0 shadow-sm">
 <div class="card-body text-center">
-<div class="display-6 mb-3" style="color: #FF4D00;">&#128444;</div>
+<div class="display-6 mb-3" style="color: #15171C;">&#128444;</div>
 <h5 class="card-title">Block Images</h5>
 <p class="card-text small text-muted">Standalone images with captions and alignment options</p>
 </div>
@@ -296,7 +282,7 @@ VALUES (1, 'text', '',
 <div class="col-md-6 col-lg-3">
 <div class="card h-100 border-0 shadow-sm">
 <div class="card-body text-center">
-<div class="display-6 mb-3" style="color: #2F99A4;">&#128196;</div>
+<div class="display-6 mb-3" style="color: #2563EB;">&#128196;</div>
 <h5 class="card-title">Inline Images</h5>
 <p class="card-text small text-muted">Images that flow naturally with text content</p>
 </div>
@@ -314,7 +300,7 @@ VALUES (1, 'text', '',
 <div class="col-md-6 col-lg-3">
 <div class="card h-100 border-0 shadow-sm">
 <div class="card-body text-center">
-<div class="display-6 mb-3" style="color: #585961;">&#128279;</div>
+<div class="display-6 mb-3" style="color: #3D4048;">&#128279;</div>
 <h5 class="card-title">Image Links</h5>
 <p class="card-text small text-muted">Wrap images in links to pages, files, or URLs</p>
 </div>
@@ -331,7 +317,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: linear-gradient(135deg, #FF8700, #FF4D00); color: white;">
+<div class="card-header py-3" style="background: #15171C; color: white;">
 <h3 class="mb-0">Block Images with Click-to-Enlarge</h3>
 </div>
 <div class="card-body">
@@ -362,7 +348,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: linear-gradient(135deg, #2F99A4, #1a5a5f); color: white;">
+<div class="card-header py-3" style="background: #2563EB; color: white;">
 <h3 class="mb-0">Inline Images</h3>
 </div>
 <div class="card-body">
@@ -395,7 +381,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: linear-gradient(45deg, #1a5a5f, #2F99A4); color: white;">
+<div class="card-header py-3" style="background: #2563EB; color: white;">
 <h3 class="mb-0">Long-form Content with Mixed Media</h3>
 <small class="opacity-75">Testing inline images in realistic article content</small>
 </div>
@@ -433,7 +419,7 @@ CONCAT(
 <div class="col-md-6">
 <div class="card h-100 border-0 shadow-sm">
 <div class="card-body">
-<h5 class="card-title" style="color: #2F99A4;">Inline + Click-to-Enlarge</h5>
+<h5 class="card-title" style="color: #2563EB;">Inline + Click-to-Enlarge</h5>
 <p>Inline images can also have lightbox enabled. Click this: <img class="image image-inline" src="fileadmin/user_upload/inline-small.jpg" alt="clickable inline" width="50" height="38" data-htmlarea-file-uid="', @file2_uid, '" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true" data-title-override="true" data-alt-override="true"> to see it work.</p>
 <p class="small text-muted mb-0">Just add <code>data-htmlarea-zoom="true"</code></p>
 </div>
@@ -442,7 +428,7 @@ CONCAT(
 <div class="col-md-6">
 <div class="card h-100 border-0 shadow-sm">
 <div class="card-body">
-<h5 class="card-title" style="color: #FF4D00;">Multiple Inline Images</h5>
+<h5 class="card-title" style="color: #15171C;">Multiple Inline Images</h5>
 <p>Multiple images in one paragraph: <img class="image image-inline" src="fileadmin/user_upload/icon.jpg" alt="icon 1" width="24" height="24" data-htmlarea-file-uid="', @file4_uid, '" data-htmlarea-file-table="sys_file"> first <img class="image image-inline" src="fileadmin/user_upload/icon.jpg" alt="icon 2" width="24" height="24" data-htmlarea-file-uid="', @file4_uid, '" data-htmlarea-file-table="sys_file"> second <img class="image image-inline" src="fileadmin/user_upload/icon.jpg" alt="icon 3" width="24" height="24" data-htmlarea-file-uid="', @file4_uid, '" data-htmlarea-file-table="sys_file"> third</p>
 <p class="small text-muted mb-0">All flow naturally with the text</p>
 </div>
@@ -460,7 +446,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: #585961; color: white;">
+<div class="card-header py-3" style="background: #15171C; color: white;">
 <h3 class="mb-0">Image Alignment</h3>
 </div>
 <div class="card-body">
@@ -495,7 +481,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: linear-gradient(135deg, #585961, #FF4D00); color: white;">
+<div class="card-header py-3" style="background: #15171C; color: white;">
 <h3 class="mb-0">Alignment: Caption vs No Caption (Issue #595)</h3>
 <small class="opacity-75">Fixed behavior: figure wrapper only when caption is present</small>
 </div>
@@ -592,7 +578,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: linear-gradient(135deg, #FF4D00, #FF8700); color: white;">
+<div class="card-header py-3" style="background: #15171C; color: white;">
 <h3 class="mb-0">Images with Links</h3>
 </div>
 <div class="card-body">
@@ -625,7 +611,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: linear-gradient(135deg, #585961, #2F99A4); color: white;">
+<div class="card-header py-3" style="background: #2563EB; color: white;">
 <h3 class="mb-0">Complete Alignment Matrix</h3>
 <small class="opacity-75">All alignment combinations with flowing text</small>
 </div>
@@ -675,7 +661,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: linear-gradient(135deg, #FF8700, #2F99A4); color: white;">
+<div class="card-header py-3" style="background: #2563EB; color: white;">
 <h3 class="mb-0">Complex Mixed Content Scenarios</h3>
 <small class="opacity-75">Testing block + inline combinations from E2E test matrix</small>
 </div>
@@ -686,7 +672,7 @@ CONCAT(
 <img src="fileadmin/user_upload/medium.jpg" alt="block hero" width="300" height="225" data-htmlarea-file-uid="', @file3_uid, '" data-htmlarea-file-table="sys_file" data-htmlarea-zoom="true" class="rounded">
 <figcaption>Block image with click-to-enlarge - try clicking it!</figcaption>
 </figure>
-<p>After the block image above, here comes a paragraph with inline images. The TYPO3 <img class="image image-inline" src="fileadmin/user_upload/icon.jpg" alt="TYPO3" width="20" height="20" data-htmlarea-file-uid="', @file4_uid, '" data-htmlarea-file-table="sys_file"> logo appears inline, followed by more text, then the Netresearch <img class="image image-inline" src="fileadmin/user_upload/inline-small.jpg" alt="Netresearch" width="40" height="30" data-htmlarea-file-uid="', @file2_uid, '" data-htmlarea-file-table="sys_file"> branding, and finally another icon <img class="image image-inline" src="fileadmin/user_upload/icon.jpg" alt="icon" width="18" height="18" data-htmlarea-file-uid="', @file4_uid, '" data-htmlarea-file-table="sys_file"> at the end.</p>
+<p>After the block image above, here comes a paragraph with inline images. The TYPO3 <img class="image image-inline" src="fileadmin/user_upload/icon.jpg" alt="TYPO3" width="20" height="20" data-htmlarea-file-uid="', @file4_uid, '" data-htmlarea-file-table="sys_file"> logo appears inline, followed by more text, then the Lufox <img class="image image-inline" src="fileadmin/user_upload/inline-small.jpg" alt="Lufox" width="40" height="30" data-htmlarea-file-uid="', @file2_uid, '" data-htmlarea-file-table="sys_file"> branding, and finally another icon <img class="image image-inline" src="fileadmin/user_upload/icon.jpg" alt="icon" width="18" height="18" data-htmlarea-file-uid="', @file4_uid, '" data-htmlarea-file-table="sys_file"> at the end.</p>
 
 <hr class="my-4">
 
@@ -739,7 +725,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: linear-gradient(135deg, #FF4D00, #FF8700); color: white;">
+<div class="card-header py-3" style="background: #15171C; color: white;">
 <h3 class="mb-0">Linked Image Combinations</h3>
 <small class="opacity-75">All link + image matrix scenarios</small>
 </div>
@@ -778,7 +764,7 @@ or read the <a href="https://docs.typo3.org" target="_blank"><img class="image i
 <div class="clearfix">
 <figure class="image image-left mb-3">
 <a href="https://www.lufox.de/" target="_blank">
-<img src="fileadmin/user_upload/medium.jpg" alt="Netresearch" width="180" height="135" data-htmlarea-file-uid="', @file3_uid, '" data-htmlarea-file-table="sys_file" class="rounded">
+<img src="fileadmin/user_upload/medium.jpg" alt="Lufox" width="180" height="135" data-htmlarea-file-uid="', @file3_uid, '" data-htmlarea-file-table="sys_file" class="rounded">
 </a>
 <figcaption class="small">Left-aligned, linked, with caption</figcaption>
 </figure>
@@ -802,7 +788,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: linear-gradient(135deg, #585961, #2F99A4); color: white;">
+<div class="card-header py-3" style="background: #2563EB; color: white;">
 <h3 class="mb-0">Common Inline Image Patterns</h3>
 <small class="opacity-75">Links spanning text+image, tables, lists, and headings</small>
 </div>
@@ -936,7 +922,7 @@ CONCAT(
 INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, crdate, colPos, sorting)
 VALUES (1, 'text', '',
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: #585961; color: white;">
+<div class="card-header py-3" style="background: #15171C; color: white;">
 <h3 class="mb-0">Technical Edge Cases</h3>
 <small class="opacity-75">Testing boundary conditions from functional tests</small>
 </div>
@@ -961,7 +947,7 @@ VALUES (1, 'text', '',
 <hr class="my-4">
 
 <h5 class="border-bottom pb-2 mb-3">Multiple CSS Classes on Images</h5>
-<p>Images can have multiple CSS classes: <img class="image image-inline custom-border special-effect" src="fileadmin/user_upload/multi-class.jpg" alt="Multi-class" width="40" height="40" style="border: 2px solid #2F99A4; border-radius: 50%;"> - this one has <code>image image-inline custom-border special-effect</code> classes.</p>
+<p>Images can have multiple CSS classes: <img class="image image-inline custom-border special-effect" src="fileadmin/user_upload/multi-class.jpg" alt="Multi-class" width="40" height="40" style="border: 2px solid #2563EB; border-radius: 50%;"> - this one has <code>image image-inline custom-border special-effect</code> classes.</p>
 
 <hr class="my-4">
 
@@ -987,7 +973,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: linear-gradient(135deg, #2F99A4, #FF8700); color: white;">
+<div class="card-header py-3" style="background: #2563EB; color: white;">
 <h3 class="mb-0">Long-Form Article with Rich Media</h3>
 <small class="opacity-75">Simulating a real-world article layout</small>
 </div>
@@ -1066,7 +1052,7 @@ INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, c
 VALUES (1, 'text', '',
 CONCAT(
 '<div class="card mb-4 mx-3 border-0 shadow">
-<div class="card-header py-3" style="background: #FF4D00; color: white;">
+<div class="card-header py-3" style="background: #15171C; color: white;">
 <h3 class="mb-0">Images in Tables</h3>
 <small class="opacity-75">Issue #698: Nested image figures inside CKEditor 5 table figures</small>
 </div>
@@ -1133,9 +1119,9 @@ CONCAT(
 -- =============================================================================
 INSERT INTO tt_content (pid, CType, header, bodytext, hidden, deleted, tstamp, crdate, colPos, sorting)
 VALUES (1, 'text', '',
-'<div class="card border-0 shadow mx-3" style="border-left: 4px solid #2F99A4 !important;">
+'<div class="card border-0 shadow mx-3" style="border-left: 4px solid #2563EB !important;">
 <div class="card-body">
-<h3 class="card-title" style="color: #2F99A4;">Test the Extension</h3>
+<h3 class="card-title" style="color: #2563EB;">Test the Extension</h3>
 <div class="row">
 <div class="col-md-6">
 <ol class="mb-0">
