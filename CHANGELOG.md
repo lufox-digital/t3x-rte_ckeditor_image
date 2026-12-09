@@ -12,6 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.11.1] - 2026-12-09
+
+### Changed
+
+- References to reusable workflows, container images, Renovate presets and the GitHub API name the renamed organisation `lufox-digital`.
+- The extension icon is the Lufox head in white on the blue Lufox tile, and its title names the extension and Lufox Digital GmbH. It replaces the Netresearch logo.
+- The DDEV landing page and the feature showcase `Resources/Public/Demo/index.html` use the Lufox design (palette, Manrope and IBM Plex font stacks, Lufox logo, footer with Impressum and Datenschutz); the DDEV demo sites seed Lufox-coloured demo images and the Lufox logo.
+- The copyright lines in the file headers of test fixtures name Lufox Digital GmbH.
+- The OpenSSF Scorecard badge and viewer link point to `lufox-digital`, where the current Scorecard results are published.
+- `Build/Scripts/verify-harness.sh` is re-synced with `verify-harness.sh` from agent-harness-skill v1.11.2. The CaptainHook check reads `composer.json` as JSON and counts a permitted `captainhook/hook-installer` unless `composer.lock` or the installed-package list lacks it, the platform comes from the origin remote's host when neither `PLATFORM` nor a CI variable (`GITHUB_ACTIONS`, `GITLAB_CI`) names it, and the shipped-checkpoint check finds the runner in GitLab `include: local` files and `.gitea/workflows` but not in comments.
+- `Build/Scripts/verify-harness.sh` is re-synced with the agent-harness skill's current `verify-harness.sh`. Level 3 now also reports a missing `.harness/checkpoints.yml` (a warning, or a failure when a CI job runs `run-shipped-checkpoints`) and counts an enabled `captainhook/hook-installer` plugin as git-hook auto-setup.
+- `ext_emconf.php` and `composer.json` name Lufox Digital GmbH as the author company, the authors' `@lufox.de` e-mail addresses and the `lufox.de` homepage, so TER and Packagist show the new company.
+
 ## [13.11.0] - 2026-11-23
 
 ### Added
@@ -1113,7 +1126,8 @@ _See [GitHub release](https://github.com/netresearch/t3x-rte_ckeditor_image/rele
 - Update image reference index ([#45](https://github.com/netresearch/t3x-rte_ckeditor_image/pull/45), [#62](https://github.com/netresearch/t3x-rte_ckeditor_image/pull/62))
 - Compatibility with TYPO3 CMS 9.x
 
-[Unreleased]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.11.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.11.1...HEAD
+[13.11.1]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.11.0...v13.11.1
 [13.11.0]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.10.5...v13.11.0
 [13.10.5]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.10.4...v13.10.5
 [13.10.4]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.10.3...v13.10.4
