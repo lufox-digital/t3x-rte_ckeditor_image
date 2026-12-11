@@ -56,9 +56,14 @@ figure.image-block {
     margin: 1rem 0;
 }
 
-/* Clear floats after floated images */
-.image-left:after,
-.image-right:after {
+/*
+ * Clear floats inside a wrapper element with an alignment class, for example
+ * a link around an aligned image: on narrow screens the wrapper stops floating
+ * and must still contain the floated image. An <img> renders no pseudo-element,
+ * so the rule leaves out images (#979).
+ */
+.image-left:not(img)::after,
+.image-right:not(img)::after {
     content: "";
     display: table;
     clear: both;
