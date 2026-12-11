@@ -403,7 +403,18 @@ Returns correct model element for style operations:
 GeneralHtmlSupport Integration
 ===============================
 
-Manages class attribute updates from style system.
+Manages class attribute updates from style system. The listeners below use two
+helper functions:
+
+.. code-block:: javascript
+
+   // Helper functions of typo3image.js that the listeners use
+   const classListOf = (item) => {
+       const classAttribute = item.getAttribute('class');
+       return typeof classAttribute === 'string' ? classAttribute.split(/\s+/).filter(Boolean) : [];
+   };
+   const toClassList = (className) => (Array.isArray(className) ? className : [className])
+       .filter((value) => typeof value === 'string' && value !== '');
 
 addModelHtmlClass Listener
 ---------------------------
@@ -416,7 +427,9 @@ addModelHtmlClass Listener
    this.listenTo(ghs, 'addModelHtmlClass', (event, [viewElement, className, selectable]) => {
        if (selectable && selectable.name === 'typo3image') {
            editor.model.change(writer => {
-               writer.setAttribute('class', className.join(' '), selectable);
+               // Keep the classes the image already has
+               const classes = new Set([...classListOf(selectable), ...toClassList(className)]);
+               writer.setAttribute('class', [...classes].join(' '), selectable);
            });
        }
    });
@@ -431,7 +444,14 @@ removeModelHtmlClass Listener
    this.listenTo(ghs, 'removeModelHtmlClass', (event, [viewElement, className, selectable]) => {
        if (selectable && selectable.name === 'typo3image') {
            editor.model.change(writer => {
-               writer.removeAttribute('class', selectable);
+               // Remove only the given classes
+               const removed = new Set(toClassList(className));
+               const classes = classListOf(selectable).filter(value => !removed.has(value));
+               if (classes.length > 0) {
+                   writer.setAttribute('class', classes.join(' '), selectable);
+               } else {
+                   writer.removeAttribute('class', selectable);
+               }
            });
        }
    });

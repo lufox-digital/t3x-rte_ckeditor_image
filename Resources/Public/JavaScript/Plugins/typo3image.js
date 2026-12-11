@@ -1820,11 +1820,10 @@ class SetImageStyleCommand extends Command {
         }
 
         model.change(writer => {
-            // Remove all style classes first
-            const currentClass = imageElement.getAttribute('class') || '';
-            const cleanedClass = currentClass
-                .split(' ')
-                .filter(cls => !cls.startsWith('image-'))
+            // Remove the alignment classes only: the classes of the style
+            // drop-down stay on the image (#968)
+            const cleanedClass = classListOf(imageElement)
+                .filter(cls => !ALIGNMENT_CLASSES.has(cls))
                 .join(' ');
 
             // Add new style class
@@ -1851,8 +1850,8 @@ class SetImageStyleCommand extends Command {
     }
 
     _getCurrentStyle(classString) {
-        const classes = classString.split(' ');
-        const styleClass = classes.find(cls => cls.startsWith('image-'));
+        const classes = classString.split(/\s+/);
+        const styleClass = classes.find(cls => ALIGNMENT_CLASSES.has(cls));
         return styleClass || 'image-block';
     }
 }
@@ -2512,12 +2511,29 @@ function findLinkedImage(viewElement) {
  * @return {boolean} True if the element has a string class with all of them
  */
 function hasAllClasses(item, classes) {
+    const classlist = new Set(classListOf(item));
+    return classlist.size > 0 && classes.every(value => classlist.has(value));
+}
+
+/**
+ * The classes in the `class` attribute of a model element, without empty entries.
+ *
+ * @param {module:engine/model/element~Element} item
+ * @returns {string[]}
+ */
+function classListOf(item) {
     const classAttribute = item.getAttribute('class');
-    if (!classAttribute || typeof classAttribute !== 'string') {
-        return false;
-    }
-    const classlist = new Set(classAttribute.split(' '));
-    return classes.every(value => classlist.has(value));
+    return typeof classAttribute === 'string' ? classAttribute.split(/\s+/).filter(Boolean) : [];
+}
+
+/**
+ * A class name or a list of class names, as GeneralHtmlSupport passes them, as a list.
+ *
+ * @param {string|string[]} className
+ * @returns {string[]}
+ */
+function toClassList(className) {
+    return (Array.isArray(className) ? className : [className]).filter(value => typeof value === 'string' && value !== '');
 }
 
 /**
@@ -2777,22 +2793,31 @@ export default class Typo3Image extends Plugin {
         const ghs = editor.plugins.get('GeneralHtmlSupport');
         // Convert `addModelHtmlClass` to an event
         ghs.decorate('addModelHtmlClass');
-        // Add listener to update the `class` attribute of the `typo3image` element
+        // Add the classes of a style to the `class` attribute of the `typo3image` element,
+        // keeping the classes it already has (#968)
         this.listenTo(ghs, 'addModelHtmlClass', (event, [, className, selectable]) => {
             if (selectable?.name === 'typo3image') {
                 editor.model.change(writer => {
-                    writer.setAttribute('class', className.join(' '), selectable);
+                    const classes = new Set([...classListOf(selectable), ...toClassList(className)]);
+                    writer.setAttribute('class', [...classes].join(' '), selectable);
                 });
             }
         });
 
         // Convert `removeModelHtmlClass` to an event
         ghs.decorate('removeModelHtmlClass');
-        // Add listener to remove the `class` attribute of the `typo3image` element
-        this.listenTo(ghs, 'removeModelHtmlClass', (event, [, , selectable]) => {
+        // Remove only the given classes from the `class` attribute of the `typo3image` element (#968).
+        // The style command passes the classes of the removed style that no other active style uses.
+        this.listenTo(ghs, 'removeModelHtmlClass', (event, [, className, selectable]) => {
             if (selectable?.name === 'typo3image') {
                 editor.model.change(writer => {
-                    writer.removeAttribute('class', selectable);
+                    const removed = new Set(toClassList(className));
+                    const classes = classListOf(selectable).filter(value => !removed.has(value));
+                    if (classes.length > 0) {
+                        writer.setAttribute('class', classes.join(' '), selectable);
+                    } else {
+                        writer.removeAttribute('class', selectable);
+                    }
                 });
             }
         });
