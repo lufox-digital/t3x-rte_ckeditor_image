@@ -1820,11 +1820,10 @@ class SetImageStyleCommand extends Command {
         }
 
         model.change(writer => {
-            // Remove all style classes first
-            const currentClass = imageElement.getAttribute('class') || '';
-            const cleanedClass = currentClass
-                .split(' ')
-                .filter(cls => !cls.startsWith('image-'))
+            // Remove the alignment classes only: the classes of the style
+            // drop-down stay on the image (#968)
+            const cleanedClass = classListOf(imageElement)
+                .filter(cls => !ALIGNMENT_CLASSES.has(cls))
                 .join(' ');
 
             // Add new style class
@@ -1851,8 +1850,8 @@ class SetImageStyleCommand extends Command {
     }
 
     _getCurrentStyle(classString) {
-        const classes = classString.split(' ');
-        const styleClass = classes.find(cls => cls.startsWith('image-'));
+        const classes = classString.split(/\s+/);
+        const styleClass = classes.find(cls => ALIGNMENT_CLASSES.has(cls));
         return styleClass || 'image-block';
     }
 }
@@ -2512,12 +2511,8 @@ function findLinkedImage(viewElement) {
  * @return {boolean} True if the element has a string class with all of them
  */
 function hasAllClasses(item, classes) {
-    const classAttribute = item.getAttribute('class');
-    if (!classAttribute || typeof classAttribute !== 'string') {
-        return false;
-    }
-    const classlist = new Set(classAttribute.split(' '));
-    return classes.every(value => classlist.has(value));
+    const classlist = new Set(classListOf(item));
+    return classlist.size > 0 && classes.every(value => classlist.has(value));
 }
 
 /**

@@ -288,6 +288,18 @@ Decoration Pattern
 - Allows plugins to intercept and customize behavior
 - Enables event listeners to modify operations
 
+The listeners below use two helper functions:
+
+.. code-block:: javascript
+
+   // Helper functions of typo3image.js that the listeners use
+   const classListOf = (item) => {
+       const classAttribute = item.getAttribute('class');
+       return typeof classAttribute === 'string' ? classAttribute.split(/\s+/).filter(Boolean) : [];
+   };
+   const toClassList = (className) => (Array.isArray(className) ? className : [className])
+       .filter((value) => typeof value === 'string' && value !== '');
+
 Event: addModelHtmlClass
 -------------------------
 
@@ -335,8 +347,9 @@ Event: addModelHtmlClass
 
 .. note::
    The toolbar alignment buttons (``setImageStyle``) work the other way round:
-   they remove every class that starts with ``image-`` and keep all other
-   classes.
+   they remove the alignment classes ``image-left``, ``image-center``,
+   ``image-right``, ``image-block`` and ``image-inline`` and keep all
+   other classes.
 
 **Example Flow**::
 
@@ -424,6 +437,14 @@ Plugin Integration (JavaScript)
 --------------------------------
 
 .. code-block:: javascript
+
+   // Helper functions of typo3image.js that the listeners use
+   const classListOf = (item) => {
+       const classAttribute = item.getAttribute('class');
+       return typeof classAttribute === 'string' ? classAttribute.split(/\s+/).filter(Boolean) : [];
+   };
+   const toClassList = (className) => (Array.isArray(className) ? className : [className])
+       .filter((value) => typeof value === 'string' && value !== '');
 
    export default class Typo3Image extends Core.Plugin {
        static get requires() {

@@ -403,7 +403,18 @@ Returns correct model element for style operations:
 GeneralHtmlSupport Integration
 ===============================
 
-Manages class attribute updates from style system.
+Manages class attribute updates from style system. The listeners below use two
+helper functions:
+
+.. code-block:: javascript
+
+   // Helper functions of typo3image.js that the listeners use
+   const classListOf = (item) => {
+       const classAttribute = item.getAttribute('class');
+       return typeof classAttribute === 'string' ? classAttribute.split(/\s+/).filter(Boolean) : [];
+   };
+   const toClassList = (className) => (Array.isArray(className) ? className : [className])
+       .filter((value) => typeof value === 'string' && value !== '');
 
 addModelHtmlClass Listener
 ---------------------------

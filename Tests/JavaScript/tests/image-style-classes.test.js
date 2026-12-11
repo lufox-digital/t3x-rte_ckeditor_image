@@ -48,6 +48,8 @@ describe('style dropdown classes on typo3image', () => {
           { name: 'Thumbnail', element: 'img', classes: ['img-thumbnail'] },
           { name: 'Rounded frame', element: 'img', classes: ['rounded', 'framed'] },
           { name: 'Framed shadow', element: 'img', classes: ['framed', 'shadow'] },
+          { name: 'Shadow', element: 'img', classes: ['shadow'] },
+          { name: 'Image shadow', element: 'img', classes: ['image-shadow'] },
         ],
       },
     });
@@ -106,5 +108,33 @@ describe('style dropdown classes on typo3image', () => {
     editor.execute('style', { styleName: 'Float start' });
 
     expect(editor.getData()).toContain('class="image image-left img-thumbnail"');
+  });
+
+  it('keeps the style classes when the toolbar changes the alignment', () => {
+    const image = selectImage();
+
+    editor.execute('style', { styleName: 'Image shadow' });
+    editor.execute('setImageStyle', { value: 'image-center' });
+
+    expect(classesOf(image)).toEqual(['image', 'image-center', 'image-shadow']);
+    expect(editor.commands.get('setImageStyle').value).toBe('image-center');
+  });
+
+  it('finds the classes of a style in a class attribute with other whitespace', () => {
+    const image = selectImage();
+    editor.model.change((writer) => writer.setAttribute('class', 'image\nimage-left\tfloat-start', image));
+
+    expect(editor.commands.get('style').value).toContain('Float start');
+  });
+
+  // Same as the style command does for every other element: a class that another
+  // active style also has stays (ckeditor/ckeditor5#11748).
+  it('keeps the classes of a style that are part of another active style', () => {
+    const image = selectImage();
+
+    editor.execute('style', { styleName: 'Framed shadow' });
+    editor.execute('style', { styleName: 'Shadow' });
+
+    expect(classesOf(image)).toEqual(['framed', 'image', 'image-left', 'shadow']);
   });
 });
