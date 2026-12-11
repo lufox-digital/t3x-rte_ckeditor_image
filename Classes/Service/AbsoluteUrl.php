@@ -21,12 +21,12 @@ use TYPO3\CMS\Core\Site\Entity\Site;
  * of `tags.img` and of `externalBlocks.figure.stdWrap`.
  *
  * A URL with a scheme (`https:`, `mailto:`), a protocol-relative URL and a
- * fragment or query of the current page stay as they are. A path is prefixed
- * like TYPO3 core's `GeneralUtility::locationHeaderUrl()` does it, from the
- * normalized params of the request: a path starting with `/` with the
- * request host, any other path with the site URL (which holds the path of
- * the TYPO3 installation). Without normalized params the scheme and host of
- * the site base are used. Without either the URL is returned unchanged.
+ * fragment or query of the current page stay as they are. A path gets the
+ * scheme, host and port of the site base, which typolink's forceAbsoluteUrl
+ * uses for page links too; without a site base with a host, those of the
+ * request (normalized params). A path without leading slash also gets the
+ * path of the TYPO3 installation (site path of the normalized params). Without
+ * a host the URL is returned unchanged.
  *
  * Pure function without I/O or state, like SecurityRelComputer.
  *
@@ -64,20 +64,27 @@ final class AbsoluteUrl
         }
 
         $normalizedParams = $request->getAttribute('normalizedParams');
+        $normalizedParams = $normalizedParams instanceof NormalizedParams ? $normalizedParams : null;
 
-        if ($normalizedParams instanceof NormalizedParams) {
-            return str_starts_with($url, '/')
-                ? $normalizedParams->getRequestHost() . $url
-                : $normalizedParams->getSiteUrl() . $url;
-        }
-
+        // The site base first, as typolink's forceAbsoluteUrl uses it for page
+        // links: images and links of one text then share one host, also when
+        // the text is rendered in a request to another host (#1008 review).
         $origin = self::siteOrigin($request);
+
+        if ($origin === '' && $normalizedParams instanceof NormalizedParams) {
+            $origin = $normalizedParams->getRequestHost();
+        }
 
         if ($origin === '') {
             return $url;
         }
 
-        return $origin . '/' . ltrim($url, '/');
+        if (str_starts_with($url, '/')) {
+            return $origin . $url;
+        }
+
+        // A path without leading slash is relative to the TYPO3 installation
+        return $origin . ($normalizedParams instanceof NormalizedParams ? $normalizedParams->getSitePath() : '/') . $url;
     }
 
     /**

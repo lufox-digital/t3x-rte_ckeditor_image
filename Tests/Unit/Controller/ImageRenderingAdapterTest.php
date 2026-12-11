@@ -24,6 +24,8 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 
 /**
@@ -1424,6 +1426,30 @@ final class ImageRenderingAdapterTest extends TestCase
         $result = $this->adapter->renderLink($linkHtml, [], $this->request);
 
         self::assertSame($linkHtml, $result);
+    }
+
+    /**
+     * With forceAbsoluteUrl a text-only link gets an absolute URL (#1008).
+     */
+    #[Test]
+    public function renderLinkMakesTextOnlyLinkAbsoluteWhenRequested(): void
+    {
+        $linkHtml = '<a href="/page">Just text, no images</a>';
+        $request  = (new ServerRequest('https://www.example.com/'))
+            ->withAttribute('site', new Site('test', 1, ['base' => 'https://www.example.com/']));
+
+        $this->adapter->setContentObjectRenderer($this->contentObjectRenderer);
+        $this->attributeParser
+            ->method('parseLinkWithImages')
+            ->willReturn([
+                'link'   => ['href' => '/page'],
+                'images' => [],
+            ]);
+
+        $result = $this->adapter->renderLink($linkHtml, ['forceAbsoluteUrl' => '1'], $request);
+
+        self::assertStringContainsString('href="https://www.example.com/page"', $result);
+        self::assertStringContainsString('Just text, no images', $result);
     }
 
     /**

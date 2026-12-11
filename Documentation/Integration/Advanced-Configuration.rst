@@ -312,9 +312,10 @@ With the option, the renderers write absolute URLs for:
 -  the links in a figure caption,
 -  the popup link of an image with click-to-enlarge.
 
-A relative path gets scheme and host of the current request, as TYPO3's
-``GeneralUtility::locationHeaderUrl()`` does it. If the request holds no server data, scheme and host of the site
-base are used.
+A relative path gets scheme and host of the site base, which typolink also
+uses for page links, so images and links of one text share one host. Without
+a site base with a host, scheme and host of the current request are used. A
+path without leading slash also gets the path of the TYPO3 installation.
 URLs that already have a scheme, such as files on a CDN, stay unchanged.
 The website output is not affected, because the option is set on the copy
 only.

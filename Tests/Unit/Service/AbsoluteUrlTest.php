@@ -98,6 +98,16 @@ final class AbsoluteUrlTest extends UnitTestCase
     }
 
     #[Test]
+    public function prefersTheSiteBaseOverTheRequestHost(): void
+    {
+        $request = $this->requestWithNormalizedParams('https://cms.example.com/sub/typo3/', '/sub/index.php')
+            ->withAttribute('site', new Site('test', 1, ['base' => 'https://www.example.com/en/']));
+
+        self::assertSame('https://www.example.com/fileadmin/a.jpg', AbsoluteUrl::make('/fileadmin/a.jpg', $request));
+        self::assertSame('https://www.example.com/sub/fileadmin/a.jpg', AbsoluteUrl::make('fileadmin/a.jpg', $request));
+    }
+
+    #[Test]
     public function usesTheSiteBaseWithoutNormalizedParams(): void
     {
         $request = (new ServerRequest('https://www.example.com/'))

@@ -651,8 +651,9 @@ class ImageRenderingAdapter
                     return $this->extractLinkInnerContent($linkHtml);
                 }
 
-                // Resolve t3:// URLs that would normally be resolved by tags.a processing
-                if (str_starts_with($linkAttributes['href'], 't3://')) {
+                // Resolve t3:// URLs that would normally be resolved by tags.a processing;
+                // with forceAbsoluteUrl every relative URL is made absolute (#1008)
+                if (str_starts_with($linkAttributes['href'], 't3://') || AbsoluteUrl::isRequested($conf)) {
                     $linkAttributes['href'] = $this->resolveTypo3LinkUrl($linkAttributes['href'], $conf, $request);
                     $innerContent           = $this->extractLinkInnerContent($linkHtml);
 
