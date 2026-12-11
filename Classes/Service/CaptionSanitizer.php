@@ -18,7 +18,7 @@ use DOMText;
 /**
  * Reduces figcaption markup to a small inline allowlist.
  *
- * Kept: br, strong, b, em, i, and a with href, target, title and rel.
+ * Kept: br, strong, b, em, i, and a with href, target, title, rel and class.
  * Every other element is replaced by its text content, every other
  * attribute is dropped, comments and processing instructions are removed.
  *
@@ -54,7 +54,7 @@ final class CaptionSanitizer
      *
      * @var list<string>
      */
-    private const LINK_ATTRIBUTES = ['href', 'target', 'title', 'rel'];
+    private const LINK_ATTRIBUTES = ['href', 'target', 'title', 'rel', 'class'];
 
     /**
      * @param string                   $html       Inner HTML of a figcaption
@@ -140,6 +140,16 @@ final class CaptionSanitizer
         }
 
         return $html;
+    }
+
+    /**
+     * Class names of a class attribute, separated by single spaces.
+     */
+    private static function normalizeClass(string $value): string
+    {
+        $classes = preg_split('/\s+/', trim($value), -1, PREG_SPLIT_NO_EMPTY);
+
+        return is_array($classes) ? implode(' ', $classes) : '';
     }
 
     private static function escape(string $value): string
@@ -237,6 +247,14 @@ final class CaptionSanitizer
 
         if ($rel !== null) {
             $link->setAttribute('rel', $rel);
+        }
+
+        // Link classes of the editor are kept (#994); the value is written
+        // escaped like every other attribute value.
+        $class = $source->hasAttribute('class') ? self::normalizeClass($source->getAttribute('class')) : '';
+
+        if ($class !== '') {
+            $link->setAttribute('class', $class);
         }
 
         $to->appendChild($link);

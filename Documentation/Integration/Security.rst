@@ -113,9 +113,9 @@ The markup of a ``<figcaption>`` is reduced to an inline allowlist in
 *   Kept elements: ``<br>``, ``<strong>``, ``<b>``, ``<em>``, ``<i>``, ``<a>``.
 *   Every other element is replaced by its text content;
     comments are removed.
-*   Every other attribute is removed, including ``style``, ``class`` and
-    ``on*`` event handlers.
-    A link keeps only ``href``, ``target``, ``title`` and ``rel``.
+*   Every other attribute is removed, including ``style`` and ``on*``
+    event handlers, and ``class`` on elements other than links.
+    A link keeps only ``href``, ``target``, ``title``, ``rel`` and ``class``.
 *   A link ``href`` must pass the same protocol allowlist as image links
     (``http:``, ``https:``, ``mailto:``, ``tel:``, ``t3:``, or relative).
     ``javascript:``, ``data:`` and all other protocols replace the link by

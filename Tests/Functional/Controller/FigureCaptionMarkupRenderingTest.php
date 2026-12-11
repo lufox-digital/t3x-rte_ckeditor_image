@@ -171,7 +171,7 @@ final class FigureCaptionMarkupRenderingTest extends FunctionalTestCase
         );
 
         self::assertStringContainsString(
-            '<a href="https://example.com/author" target="_blank" rel="noreferrer">Author</a>',
+            '<a href="https://example.com/author" target="_blank" rel="noreferrer" class="x">Author</a>',
             $result,
             'Result: ' . $result,
         );

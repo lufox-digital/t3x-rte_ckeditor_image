@@ -470,7 +470,7 @@ survive loading and saving the content.
 The frontend renders the caption with this inline allowlist:
 ``<br>``, ``<strong>``, ``<b>``, ``<em>``, ``<i>`` and ``<a>``.
 Every other element is reduced to its text, every other attribute is removed.
-A link keeps only ``href``, ``target``, ``title`` and ``rel``.
+A link keeps only ``href``, ``target``, ``title``, ``rel`` and ``class``.
 Its ``href`` must use an allowed protocol (``http``, ``https``,
 ``mailto``, ``tel``, ``t3``) or be relative;
 otherwise the link is replaced by its text.
