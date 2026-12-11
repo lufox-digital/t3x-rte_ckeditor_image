@@ -147,9 +147,8 @@ final class CaptionSanitizer
      */
     private static function normalizeClass(string $value): string
     {
-        $classes = preg_split('/\s+/', trim($value), -1, PREG_SPLIT_NO_EMPTY);
-
-        return is_array($classes) ? implode(' ', $classes) : '';
+        // One output string, no array of class names: the value has no size limit
+        return trim((string) preg_replace('/\s+/', ' ', trim($value)), ' ');
     }
 
     private static function escape(string $value): string
