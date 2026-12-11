@@ -2521,6 +2521,27 @@ function hasAllClasses(item, classes) {
 }
 
 /**
+ * The classes in the `class` attribute of a model element, without empty entries.
+ *
+ * @param {module:engine/model/element~Element} item
+ * @returns {string[]}
+ */
+function classListOf(item) {
+    const classAttribute = item.getAttribute('class');
+    return typeof classAttribute === 'string' ? classAttribute.split(/\s+/).filter(Boolean) : [];
+}
+
+/**
+ * A class name or a list of class names, as GeneralHtmlSupport passes them, as a list.
+ *
+ * @param {string|string[]} className
+ * @returns {string[]}
+ */
+function toClassList(className) {
+    return (Array.isArray(className) ? className : [className]).filter(value => typeof value === 'string' && value !== '');
+}
+
+/**
  * Add the image flags of a model element to the attributes of its view <img>:
  * the alt/title overrides, click-to-enlarge, no-scale and the quality.
  *
@@ -2777,22 +2798,31 @@ export default class Typo3Image extends Plugin {
         const ghs = editor.plugins.get('GeneralHtmlSupport');
         // Convert `addModelHtmlClass` to an event
         ghs.decorate('addModelHtmlClass');
-        // Add listener to update the `class` attribute of the `typo3image` element
+        // Add the classes of a style to the `class` attribute of the `typo3image` element,
+        // keeping the classes it already has (#968)
         this.listenTo(ghs, 'addModelHtmlClass', (event, [, className, selectable]) => {
             if (selectable?.name === 'typo3image') {
                 editor.model.change(writer => {
-                    writer.setAttribute('class', className.join(' '), selectable);
+                    const classes = new Set([...classListOf(selectable), ...toClassList(className)]);
+                    writer.setAttribute('class', [...classes].join(' '), selectable);
                 });
             }
         });
 
         // Convert `removeModelHtmlClass` to an event
         ghs.decorate('removeModelHtmlClass');
-        // Add listener to remove the `class` attribute of the `typo3image` element
-        this.listenTo(ghs, 'removeModelHtmlClass', (event, [, , selectable]) => {
+        // Remove only the given classes from the `class` attribute of the `typo3image` element (#968).
+        // The style command passes the classes of the removed style that no other active style uses.
+        this.listenTo(ghs, 'removeModelHtmlClass', (event, [, className, selectable]) => {
             if (selectable?.name === 'typo3image') {
                 editor.model.change(writer => {
-                    writer.removeAttribute('class', selectable);
+                    const removed = new Set(toClassList(className));
+                    const classes = classListOf(selectable).filter(value => !removed.has(value));
+                    if (classes.length > 0) {
+                        writer.setAttribute('class', classes.join(' '), selectable);
+                    } else {
+                        writer.removeAttribute('class', selectable);
+                    }
                 });
             }
         });

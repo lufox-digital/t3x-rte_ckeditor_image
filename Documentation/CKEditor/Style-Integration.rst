@@ -291,7 +291,7 @@ Decoration Pattern
 Event: addModelHtmlClass
 -------------------------
 
-**Purpose**: Set the CSS classes of the model element
+**Purpose**: Add CSS classes to the model element
 
 **When Fired**: Style system applies a style (adds classes)
 
@@ -302,7 +302,9 @@ Event: addModelHtmlClass
    this.listenTo(ghs, 'addModelHtmlClass', (event, [viewElement, className, selectable]) => {
        if (selectable && selectable.name === 'typo3image') {
            editor.model.change(writer => {
-               writer.setAttribute('class', className.join(' '), selectable);
+               // Keep the classes the image already has
+               const classes = new Set([...classListOf(selectable), ...toClassList(className)]);
+               writer.setAttribute('class', [...classes].join(' '), selectable);
            });
        }
    });
@@ -310,7 +312,7 @@ Event: addModelHtmlClass
 **Parameters**:
 
 - ``viewElement``: View layer element (not used for typo3image)
-- ``className``: Array of class names to add
+- ``className``: Class name or array of class names to add
 - ``selectable``: Model element to modify
 
 **Logic**:
@@ -319,16 +321,16 @@ Event: addModelHtmlClass
 
    - Only process typo3image elements
 
-2. **Join Classes**: ``className.join(' ')``
+2. **Merge Classes**: the classes of the ``class`` attribute plus the classes
+   of the style, each class once
 
-   - Convert array to space-separated string
-   - Example: ``['float-left', 'mr-3']`` → ``'float-left mr-3'``
+   - Example: ``'image-left'`` plus ``['float-left', 'mr-3']`` →
+     ``'image-left float-left mr-3'``
 
 3. **Update Model**: ``writer.setAttribute('class', ..., selectable)``
 
-   - Replaces the whole ``class`` attribute of the model element with the
-     style's classes; existing classes, for example the toolbar alignment
-     class ``image-left``, are dropped
+   - Existing classes, for example the toolbar alignment class ``image-left``
+     or the classes of another style, stay on the image
    - Triggers view update automatically
 
 .. note::
@@ -338,7 +340,7 @@ Event: addModelHtmlClass
 
 **Example Flow**::
 
-   User clicks "Image Left" style
+   User clicks "Float Left" style on an image aligned with "Image Left"
        ↓
    StyleUtils determines style applies to typo3image
        ↓
@@ -346,14 +348,14 @@ Event: addModelHtmlClass
        ↓
    Event handler: className = ['float-left', 'mr-3']
        ↓
-   Model updated: class = 'float-left mr-3'
+   Model updated: class = 'image-left float-left mr-3'
        ↓
-   Data output: <figure class="image float-left mr-3"><img ... /></figure>
+   Data output: <figure class="image image-left float-left mr-3"><img ... /></figure>
 
 Event: removeModelHtmlClass
 ----------------------------
 
-**Purpose**: Remove CSS class from model element
+**Purpose**: Remove CSS classes from the model element
 
 **When Fired**: Style system removes a style (removes classes)
 
@@ -364,48 +366,33 @@ Event: removeModelHtmlClass
    this.listenTo(ghs, 'removeModelHtmlClass', (event, [viewElement, className, selectable]) => {
        if (selectable && selectable.name === 'typo3image') {
            editor.model.change(writer => {
-               writer.removeAttribute('class', selectable);
-           });
-       }
-   });
-
-**Logic**:
-
-1. **Check Element**: Only process typo3image
-
-2. **Remove Attribute**: ``writer.removeAttribute('class', selectable)``
-
-   - Completely removes class attribute
-   - Note: Doesn't selectively remove classes, removes all
-
-.. note::
-   **Limitation**: Current implementation removes ALL classes when any style is removed. Could be enhanced to only remove specific classes.
-
-**Enhancement Pattern**:
-
-.. code-block:: javascript
-
-   // Better implementation: remove only specific classes
-   this.listenTo(ghs, 'removeModelHtmlClass', (event, [viewElement, className, selectable]) => {
-       if (selectable && selectable.name === 'typo3image') {
-           editor.model.change(writer => {
-               const currentClass = selectable.getAttribute('class') || '';
-               const currentClasses = currentClass.split(' ').filter(Boolean);
-               const classesToRemove = className;
-
-               // Keep classes not being removed
-               const newClasses = currentClasses.filter(
-                   cls => !classesToRemove.includes(cls)
-               );
-
-               if (newClasses.length > 0) {
-                   writer.setAttribute('class', newClasses.join(' '), selectable);
+               // Remove only the given classes
+               const removed = new Set(toClassList(className));
+               const classes = classListOf(selectable).filter(value => !removed.has(value));
+               if (classes.length > 0) {
+                   writer.setAttribute('class', classes.join(' '), selectable);
                } else {
                    writer.removeAttribute('class', selectable);
                }
            });
        }
    });
+
+**Parameters**:
+
+- ``className``: Class name or array of class names to remove. The style
+  command passes the classes of the removed style that no other active style
+  of the image uses.
+
+**Logic**:
+
+1. **Check Element**: Only process typo3image
+
+2. **Filter Classes**: keep every class of the ``class`` attribute that is not
+   in ``className``
+
+3. **Update Model**: write the remaining classes, or remove the ``class``
+   attribute when none remain
 
 Complete Integration Example
 =============================
@@ -493,7 +480,9 @@ Plugin Integration (JavaScript)
            this.listenTo(ghs, 'addModelHtmlClass', (event, [viewElement, className, selectable]) => {
                if (selectable && selectable.name === 'typo3image') {
                    editor.model.change(writer => {
-                       writer.setAttribute('class', className.join(' '), selectable);
+                       // Keep the classes the image already has
+                       const classes = new Set([...classListOf(selectable), ...toClassList(className)]);
+                       writer.setAttribute('class', [...classes].join(' '), selectable);
                    });
                }
            });
@@ -503,7 +492,14 @@ Plugin Integration (JavaScript)
            this.listenTo(ghs, 'removeModelHtmlClass', (event, [viewElement, className, selectable]) => {
                if (selectable && selectable.name === 'typo3image') {
                    editor.model.change(writer => {
-                       writer.removeAttribute('class', selectable);
+                       // Remove only the given classes
+                       const removed = new Set(toClassList(className));
+                       const classes = classListOf(selectable).filter(value => !removed.has(value));
+                       if (classes.length > 0) {
+                           writer.setAttribute('class', classes.join(' '), selectable);
+                       } else {
+                           writer.removeAttribute('class', selectable);
+                       }
                    });
                }
            });

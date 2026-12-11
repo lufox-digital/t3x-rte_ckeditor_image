@@ -416,7 +416,9 @@ addModelHtmlClass Listener
    this.listenTo(ghs, 'addModelHtmlClass', (event, [viewElement, className, selectable]) => {
        if (selectable && selectable.name === 'typo3image') {
            editor.model.change(writer => {
-               writer.setAttribute('class', className.join(' '), selectable);
+               // Keep the classes the image already has
+               const classes = new Set([...classListOf(selectable), ...toClassList(className)]);
+               writer.setAttribute('class', [...classes].join(' '), selectable);
            });
        }
    });
@@ -431,7 +433,14 @@ removeModelHtmlClass Listener
    this.listenTo(ghs, 'removeModelHtmlClass', (event, [viewElement, className, selectable]) => {
        if (selectable && selectable.name === 'typo3image') {
            editor.model.change(writer => {
-               writer.removeAttribute('class', selectable);
+               // Remove only the given classes
+               const removed = new Set(toClassList(className));
+               const classes = classListOf(selectable).filter(value => !removed.has(value));
+               if (classes.length > 0) {
+                   writer.setAttribute('class', classes.join(' '), selectable);
+               } else {
+                   writer.removeAttribute('class', selectable);
+               }
            });
        }
    });
