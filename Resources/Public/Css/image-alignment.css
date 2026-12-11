@@ -56,14 +56,6 @@ figure.image-block {
     margin: 1rem 0;
 }
 
-/* Clear floats after floated images */
-.image-left:after,
-.image-right:after {
-    content: "";
-    display: table;
-    clear: both;
-}
-
 /* Responsive adjustments */
 @media (max-width: 768px) {
     .image-left,

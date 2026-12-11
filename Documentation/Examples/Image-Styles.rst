@@ -111,6 +111,20 @@ The extension provides CSS styles in :file:`image-alignment.css`:
     .image-inline { display: inline-block; vertical-align: middle; margin: 0 0.25rem; }
     .image-block { display: block; width: 100%; margin: 1rem 0; }
 
+The CSS does not clear the floats of ``image-left`` and ``image-right``:
+text after a floated image flows around it. To start the next content element
+below the image, clear the floats on the element that contains the text, for
+example:
+
+.. code-block:: css
+    :caption: Clear floated images at the end of a text element (example)
+
+    .ce-bodytext::after {
+        content: "";
+        display: table;
+        clear: both;
+    }
+
 .. tip::
 
     The Site Set includes this CSS in the frontend. Without the Site Set,
