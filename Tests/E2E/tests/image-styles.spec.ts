@@ -155,6 +155,30 @@ test.describe('Image Style/Alignment Functionality', () => {
   });
 });
 
+test.describe('Responsive Image Alignment', () => {
+  // Below 768px, image-alignment.css turns left/right aligned images and
+  // figures into centered blocks. The img and figure base rules have a higher
+  // specificity than a bare class, so the override must name them too (#1015).
+  for (const selector of ['img.image-left', 'img.image-right', 'figure.image-left', 'figure.image-right']) {
+    test(`${selector} stops floating on a narrow viewport`, async ({ page }) => {
+      await page.setViewportSize({ width: 400, height: 900 });
+      await gotoFrontendPage(page);
+
+      const elements = page.locator(selector);
+      expect(await elements.count(), `Expected ${selector} in demo content`).toBeGreaterThan(0);
+
+      const style = await elements.first().evaluate(el => {
+        const computed = getComputedStyle(el);
+        return { float: computed.float, display: computed.display, marginLeft: computed.marginLeft, marginRight: computed.marginRight };
+      });
+
+      expect(style.float).toBe('none');
+      expect(style.display).toBe('block');
+      expect(style.marginLeft).toBe(style.marginRight);
+    });
+  }
+});
+
 test.describe('Image Style Class Preservation', () => {
   test('style classes are preserved through rendering pipeline', async ({ page }) => {
     await gotoFrontendPage(page);
