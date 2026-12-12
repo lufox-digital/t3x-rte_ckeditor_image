@@ -241,8 +241,9 @@ class ImageResolverService
 
             // CRITICAL: Caption XSS prevention. The figcaption markup is reduced to
             // the inline allowlist; the data-caption attribute is plain text.
-            $caption = $this->figureCaptionHtml !== null
-                ? $this->sanitizeCaptionHtml($this->figureCaptionHtml, $this->captionLinkUrlResolver, $forceAbsoluteUrl ? $request : null)
+            $captionLinkRequest = $forceAbsoluteUrl ? $request : null;
+            $caption            = $this->figureCaptionHtml !== null
+                ? $this->sanitizeCaptionHtml($this->figureCaptionHtml, $this->captionLinkUrlResolver, $captionLinkRequest)
                 : '';
 
             if ($caption === '') {
