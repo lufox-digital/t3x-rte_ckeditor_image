@@ -1,0 +1,1 @@
+- A link in a figure caption keeps its CSS classes in the frontend output. The caption sanitizer removed the `class` attribute of caption links, while the editor kept it ([#994](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/994)).

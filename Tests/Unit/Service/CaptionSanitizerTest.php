@@ -19,7 +19,7 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 /**
  * Allowlist and XSS tests for figcaption markup.
  *
- * Allowed: br, strong, b, em, i, a (href, target, title, rel). Everything
+ * Allowed: br, strong, b, em, i, a (href, target, title, rel, class). Everything
  * else is reduced to its text content. The href filter decides which link
  * targets survive; the tests use the protocol allowlist of the resolver.
  */
@@ -56,6 +56,9 @@ final class CaptionSanitizerTest extends UnitTestCase
             'uppercase tag'           => ['<STRONG>bold</STRONG>', '<strong>bold</strong>'],
             'link'                    => ['by <a href="https://example.com/a">Author</a>', 'by <a href="https://example.com/a">Author</a>'],
             'link with title'         => ['<a href="/path" title="T">x</a>', '<a href="/path" title="T">x</a>'],
+            'link with class'         => ['<a href="/path" class="btn btn-link">x</a>', '<a href="/path" class="btn btn-link">x</a>'],
+            'link class whitespace'   => ["<a href=\"/path\" class=\" btn\n  btn-link \">x</a>", '<a href="/path" class="btn btn-link">x</a>'],
+            'link with empty class'   => ['<a href="/path" class=" ">x</a>', '<a href="/path">x</a>'],
             'mailto and tel'          => ['<a href="mailto:a@example.com">m</a> <a href="tel:+491">t</a>', '<a href="mailto:a@example.com">m</a> <a href="tel:+491">t</a>'],
             'formatted link text'     => ['<a href="/p"><strong>x</strong></a>', '<a href="/p"><strong>x</strong></a>'],
             'umlauts'                 => ['Grüße <b>ÄÖÜß</b>', 'Grüße <b>ÄÖÜß</b>'],
@@ -124,6 +127,9 @@ final class CaptionSanitizerTest extends UnitTestCase
             'img onerror'               => ['Caption<img src="x" onerror="alert(1)">', 'Caption'],
             'onclick on allowed tag'    => ['<strong onclick="alert(1)">x</strong>', '<strong>x</strong>'],
             'onmouseover on link'       => ['<a href="/p" onmouseover="alert(1)">x</a>', '<a href="/p">x</a>'],
+            'quote in link class'       => ['<a href="/p" class=\'x" onclick="alert(1)\'>x</a>', '<a href="/p" class="x&quot; onclick=&quot;alert(1)">x</a>'],
+            'markup in link class'      => ['<a href="/p" class="a><script>alert(1)</script>">x</a>', '<a href="/p" class="a&gt;&lt;script&gt;alert(1)&lt;/script&gt;">x</a>'],
+            'class on rejected link'    => ['<a href="javascript:alert(1)" class="c">Evil</a>', 'Evil'],
             'style on allowed tag'      => ['<em style="color:red">x</em>', '<em>x</em>'],
             'style on link'             => ['<a href="/p" style="position:fixed">x</a>', '<a href="/p">x</a>'],
             'class and id dropped'      => ['<b class="c" id="i">x</b>', '<b>x</b>'],
