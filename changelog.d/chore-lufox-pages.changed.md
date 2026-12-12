@@ -1,1 +1,0 @@
-- The DDEV landing page and the feature showcase `Resources/Public/Demo/index.html` use the Lufox design (palette, Manrope and IBM Plex font stacks, Lufox logo, footer with Impressum and Datenschutz); the DDEV demo sites seed Lufox-coloured demo images and the Lufox logo.

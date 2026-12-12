@@ -12,6 +12,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.11.1] - 2026-12-12
+
+### Changed
+
+- References to reusable workflows, container images, Renovate presets and the GitHub API name the renamed organisation `lufox-digital`.
+- The extension icon is the Lufox head in white on the blue Lufox tile, and its title names the extension and Lufox Digital GmbH. It replaces the Netresearch logo.
+- The DDEV landing page and the feature showcase `Resources/Public/Demo/index.html` use the Lufox design (palette, Manrope and IBM Plex font stacks, Lufox logo, footer with Impressum and Datenschutz); the DDEV demo sites seed Lufox-coloured demo images and the Lufox logo.
+- The copyright lines in the file headers of test fixtures name Lufox Digital GmbH.
+- The OpenSSF Scorecard badge and viewer link point to `lufox-digital`, where the current Scorecard results are published.
+- `Build/Scripts/verify-harness.sh` is re-synced with `verify-harness.sh` from agent-harness-skill v1.11.2. The CaptainHook check reads `composer.json` as JSON and counts a permitted `captainhook/hook-installer` unless `composer.lock` or the installed-package list lacks it, the platform comes from `PLATFORM`, then from the CI variables (`GITHUB_ACTIONS`, `GITLAB_CI`), then from the origin remote's host, then from the CI configuration in the repository, and is GitHub when none of these names one, and the shipped-checkpoint check finds the runner in GitLab `include: local` files and `.gitea/workflows` but not in comments.
+- `Build/Scripts/verify-harness.sh` is re-synced with the agent-harness skill's current `verify-harness.sh`. Level 3 now also reports a missing `.harness/checkpoints.yml` (a warning, or a failure when a CI job runs `run-shipped-checkpoints`) and counts an enabled `captainhook/hook-installer` plugin as git-hook auto-setup.
+- `ext_emconf.php` names Lufox Digital GmbH as the author company, and `composer.json` lists it as the first author; the authors' e-mail addresses use `@lufox.de` and their homepage is `lufox.de`, so TER and Packagist show the new company.
+
+### Fixed
+
+- A style from the style dropdown adds its classes to a block image and keeps the classes the image already has, such as the alignment class or the classes of another style. Removing a style removes only its own classes. Changing the alignment in the image toolbar removes only the alignment classes, so style classes that start with `image-` stay too. Before, each style replaced all classes of the image and removing one removed all of them ([#968](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/968)).
+- The float-clearing rule in `image-alignment.css` now leaves out `<img>`, because an image renders no pseudo-element, so the rule had no effect on it. It still clears floats inside other elements with `image-left` or `image-right`, such as a link around an aligned image on narrow screens. The image styles documentation shows how to clear the floats of an aligned image on the element that contains the text ([#979](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/979)).
+- A link in a figure caption keeps its CSS classes in the frontend output. The caption sanitizer removed the `class` attribute of caption links, while the editor kept it ([#994](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/994)).
+
 ## [13.11.0] - 2026-11-23
 
 ### Added
@@ -1113,7 +1132,8 @@ _See [GitHub release](https://github.com/netresearch/t3x-rte_ckeditor_image/rele
 - Update image reference index ([#45](https://github.com/netresearch/t3x-rte_ckeditor_image/pull/45), [#62](https://github.com/netresearch/t3x-rte_ckeditor_image/pull/62))
 - Compatibility with TYPO3 CMS 9.x
 
-[Unreleased]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.11.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.11.1...HEAD
+[13.11.1]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.11.0...v13.11.1
 [13.11.0]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.10.5...v13.11.0
 [13.10.5]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.10.4...v13.10.5
 [13.10.4]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.10.3...v13.10.4

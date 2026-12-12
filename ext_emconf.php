@@ -20,7 +20,7 @@ $EM_CONF[$_EXTKEY] = [
     'author_email'   => 'sebastian.koschel@lufox.de, sebastian.mendel@lufox.de, rico.sonntag@lufox.de',
     'author_company' => 'Lufox Digital GmbH',
     'state'          => 'stable',
-    'version'        => '13.11.0',
+    'version'        => '13.11.1',
     'constraints'    => [
         'depends' => [
             // ext_emconf does not support disjoint ranges. The supported
