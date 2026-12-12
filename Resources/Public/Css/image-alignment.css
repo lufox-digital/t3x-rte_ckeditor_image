@@ -69,10 +69,17 @@ figure.image-block {
     clear: both;
 }
 
-/* Responsive adjustments */
+/*
+ * Responsive adjustments: the selectors repeat the img and figure variants of
+ * the base rules, which would otherwise win on specificity (#1015).
+ */
 @media (max-width: 768px) {
     .image-left,
-    .image-right {
+    .image-right,
+    img.image-left,
+    img.image-right,
+    figure.image-left,
+    figure.image-right {
         float: none;
         display: block;
         margin: 1rem auto;
