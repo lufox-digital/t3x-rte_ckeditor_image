@@ -121,6 +121,10 @@
         "ci:coverage:unit": [
             ".Build/bin/phpunit -c Build/phpunit/UnitTests.xml --coverage-clover=.Build/logs/clover-unit.xml --coverage-html=.Build/coverage-unit"
         ],
+        "ci:coverage:unit:diff": [
+            "@ci:coverage:unit @no_additional_args",
+            "@php Build/Scripts/check-unit-coverage-diff.php"
+        ],
         "ci:test": [
             "@ci:test:php:lint",
             "@ci:test:php:phpstan",
