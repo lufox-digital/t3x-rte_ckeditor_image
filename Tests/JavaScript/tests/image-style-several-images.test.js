@@ -52,6 +52,7 @@ describe('style dropdown on several selected block images', () => {
       style: {
         definitions: [
           { name: 'Thumbnail', element: 'img', classes: ['img-thumbnail'] },
+          { name: 'Lead', element: 'p', classes: ['lead'] },
         ],
       },
     });
@@ -101,6 +102,22 @@ describe('style dropdown on several selected block images', () => {
       ['image', 'image-left'],
       ['image', 'image-right'],
     ]);
+  });
+
+  it('leaves a selected image alone when a paragraph style is applied', () => {
+    editor.setData(figure('image image-left') + '<p>Text</p>' + figure('image image-right'));
+    const root = editor.model.document.getRoot();
+    const [first, paragraph, second] = Array.from(root.getChildren());
+    editor.model.change((writer) => writer.setSelection(writer.createRange(writer.createPositionAt(paragraph, 0), writer.createPositionAfter(second))));
+    expect(editor.commands.get('style').enabledStyles).toContain('Lead');
+
+    editor.execute('style', { styleName: 'Lead' });
+
+    expect([classesOf(first), classesOf(second)]).toEqual([
+      ['image', 'image-left'],
+      ['image', 'image-right'],
+    ]);
+    expect(editor.getData()).toContain('<p class="lead">Text</p>');
   });
 
   it('removes a style that every selected image has from all of them', () => {
