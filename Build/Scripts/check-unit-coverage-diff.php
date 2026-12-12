@@ -90,6 +90,7 @@ function parseAddedLines(string $diff): array
 
 function gitDiff(string $base): string
 {
+    // nosemgrep: netresearch.php.lang.security.exec-use.exec-use -- argument array without a shell; the base ref cannot start with "-" (checked below)
     $process = proc_open(
         // Argument array: no shell parses the base ref.
         ['git', 'diff', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', '-U0', $base . '...HEAD', '--', 'Classes/'],
@@ -126,6 +127,11 @@ foreach (array_slice($argv, 1) as $argument) {
     } else {
         fail('Unknown option ' . $argument . '. Usage: check-unit-coverage-diff.php [<base>] [--clover=<file>] [--diff=<file>]');
     }
+}
+
+// A base starting with "-" would reach git as an option (for example --output=<file>).
+if (str_starts_with($base, '-')) {
+    fail('Base ref ' . $base . ' must not start with "-".');
 }
 
 if ($diffFile !== null) {

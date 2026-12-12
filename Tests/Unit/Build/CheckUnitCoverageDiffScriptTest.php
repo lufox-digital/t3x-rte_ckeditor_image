@@ -92,6 +92,23 @@ final class CheckUnitCoverageDiffScriptTest extends UnitTestCase
         self::assertStringContainsString('no-such-base', $stderr);
     }
 
+    #[Test]
+    public function refusesABaseRefThatGitWouldReadAsAnOption(): void
+    {
+        $output = sys_get_temp_dir() . '/check-unit-coverage-diff-' . bin2hex(random_bytes(4));
+
+        // Run in the repository, where git diff would otherwise accept the option.
+        [$exitCode, , $stderr] = $this->runScript(
+            ['--clover=' . self::FIXTURES . '/coverage.clover.xml'],
+            dirname(self::SCRIPT, 3),
+            ['COVERAGE_DIFF_BASE' => '--output=' . $output],
+        );
+
+        self::assertSame(2, $exitCode);
+        self::assertStringContainsString('must not start with "-"', $stderr);
+        self::assertFileDoesNotExist($output . '...HEAD');
+    }
+
     /**
      * @return list<string>
      */
@@ -104,18 +121,21 @@ final class CheckUnitCoverageDiffScriptTest extends UnitTestCase
     }
 
     /**
-     * @param list<string> $arguments
+     * @param list<string>               $arguments
+     * @param array<string, string>|null $env       added to the inherited environment
      *
      * @return array{int, string, string}
      */
-    private function runScript(array $arguments, ?string $cwd = null): array
+    private function runScript(array $arguments, ?string $cwd = null, ?array $env = null): array
     {
         // Argument array: no shell parses the command.
+        // nosemgrep: netresearch.php.lang.security.exec-use.exec-use -- argument array without a shell; runs the script under test with fixture paths
         $process = proc_open(
             [PHP_BINARY, self::SCRIPT, ...$arguments],
             [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
             $cwd,
+            $env === null ? null : [...getenv(), ...$env],
         );
         if (!is_resource($process)) {
             throw new RuntimeException('Could not start ' . self::SCRIPT, 1797115300);
