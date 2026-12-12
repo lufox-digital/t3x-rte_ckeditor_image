@@ -2778,15 +2778,20 @@ export default class Typo3Image extends Plugin {
             }
         });
 
-        // Add listener to return the correct `typo3image` model element for `img` style
+        // Add listener to return every selected `typo3image` model element for an `img` style,
+        // so that the style command acts on all of them, the same set the listener above checks (#1014)
         this.listenTo(styleUtils, 'getAffectedBlocks', (event, [style]) => {
-            if (style.element === 'img') {
-                for (const item of editor.model.document.selection.getFirstRange().getItems()) {
-                    if (item.name === 'typo3image') {
-                        event.return = [item];
-                        break;
-                    }
+            if (style.element !== 'img') {
+                return;
+            }
+            const images = [];
+            for (const item of editor.model.document.selection.getFirstRange().getItems()) {
+                if (item.name === 'typo3image') {
+                    images.push(item);
                 }
+            }
+            if (images.length > 0) {
+                event.return = images;
             }
         });
 

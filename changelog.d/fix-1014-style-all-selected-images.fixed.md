@@ -1,0 +1,1 @@
+- A style from the style dropdown acts on every block image in the selection. Before, it applied or removed the style on the first image only, while the dropdown showed the style as active when any selected image had it ([#1014](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1014)).
