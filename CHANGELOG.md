@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [13.11.1] - 2026-12-09
+## [13.11.1] - 2026-12-12
 
 ### Changed
 
@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Build/Scripts/verify-harness.sh` is re-synced with `verify-harness.sh` from agent-harness-skill v1.11.2. The CaptainHook check reads `composer.json` as JSON and counts a permitted `captainhook/hook-installer` unless `composer.lock` or the installed-package list lacks it, the platform comes from `PLATFORM`, then from the CI variables (`GITHUB_ACTIONS`, `GITLAB_CI`), then from the origin remote's host, then from the CI configuration in the repository, and is GitHub when none of these names one, and the shipped-checkpoint check finds the runner in GitLab `include: local` files and `.gitea/workflows` but not in comments.
 - `Build/Scripts/verify-harness.sh` is re-synced with the agent-harness skill's current `verify-harness.sh`. Level 3 now also reports a missing `.harness/checkpoints.yml` (a warning, or a failure when a CI job runs `run-shipped-checkpoints`) and counts an enabled `captainhook/hook-installer` plugin as git-hook auto-setup.
 - `ext_emconf.php` names Lufox Digital GmbH as the author company, and `composer.json` lists it as the first author; the authors' e-mail addresses use `@lufox.de` and their homepage is `lufox.de`, so TER and Packagist show the new company.
+
+### Fixed
+
+- A style from the style dropdown adds its classes to a block image and keeps the classes the image already has, such as the alignment class or the classes of another style. Removing a style removes only its own classes. Changing the alignment in the image toolbar removes only the alignment classes, so style classes that start with `image-` stay too. Before, each style replaced all classes of the image and removing one removed all of them ([#968](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/968)).
+- The float-clearing rule in `image-alignment.css` now leaves out `<img>`, because an image renders no pseudo-element, so the rule had no effect on it. It still clears floats inside other elements with `image-left` or `image-right`, such as a link around an aligned image on narrow screens. The image styles documentation shows how to clear the floats of an aligned image on the element that contains the text ([#979](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/979)).
+- A link in a figure caption keeps its CSS classes in the frontend output. The caption sanitizer removed the `class` attribute of caption links, while the editor kept it ([#994](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/994)).
 
 ## [13.11.0] - 2026-11-23
 
