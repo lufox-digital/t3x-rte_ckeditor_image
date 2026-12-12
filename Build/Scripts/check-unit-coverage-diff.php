@@ -8,6 +8,8 @@
 
 declare(strict_types=1);
 
+use SebastianBergmann\Diff\Parser;
+
 /*
  * Lists the Classes/ lines added or changed since a base ref that the unit
  * test coverage report marks as statements no unit test reached.
@@ -27,6 +29,13 @@ declare(strict_types=1);
  * 2 the diff or the clover report could not be read.
  */
 
+$autoload = dirname(__DIR__, 2) . '/.Build/vendor/autoload.php';
+if (!is_file($autoload)) {
+    fwrite(STDERR, "Run composer install first: $autoload is missing.\n");
+    exit(2);
+}
+require $autoload;
+
 /**
  * @return never
  */
@@ -37,46 +46,42 @@ function fail(string $message): void
 }
 
 /**
- * Added lines per file, keyed by new-side line number.
+ * Added lines per file, keyed by new-side line number. sebastian/diff (a
+ * PHPUnit dependency) parses the unified diff.
  *
  * @return array<string, array<int, string>>
  */
 function parseAddedLines(string $diff): array
 {
-    $added   = [];
-    $file    = null;
-    $oldLeft = 0;
-    $newLeft = 0;
-    $newLine = 0;
+    $added = [];
 
-    foreach (explode("\n", $diff) as $line) {
-        if ($oldLeft > 0 || $newLeft > 0) {
-            $marker = $line[0] ?? ' ';
-            if ($marker === '+') {
-                if ($file !== null) {
-                    $added[$file][$newLine] = substr($line, 1);
-                }
-                ++$newLine;
-                --$newLeft;
-            } elseif ($marker === '-') {
-                --$oldLeft;
-            } elseif ($marker === ' ') {
-                ++$newLine;
-                --$newLeft;
-                --$oldLeft;
-            }
-
-            // "\ No newline at end of file" belongs to the hunk but counts on neither side.
+    foreach ((new Parser())->parse($diff) as $fileDiff) {
+        $path = $fileDiff->to();
+        if (!str_starts_with($path, 'b/')) {
+            // A deleted file (+++ /dev/null) has no new side.
             continue;
         }
 
-        if (str_starts_with($line, '+++ ')) {
-            $path = substr($line, 4);
-            $file = str_starts_with($path, 'b/') ? substr($path, 2) : null;
-        } elseif (preg_match('/^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/', $line, $hunk) === 1) {
-            $oldLeft = ($hunk[1] ?? '') === '' ? 1 : (int) $hunk[1];
-            $newLine = (int) $hunk[2];
-            $newLeft = ($hunk[3] ?? '') === '' ? 1 : (int) $hunk[3];
+        $path = substr($path, 2);
+        foreach ($fileDiff->chunks() as $chunk) {
+            $newLine = $chunk->end();
+            foreach ($chunk->lines() as $line) {
+                if ($line->isRemoved()) {
+                    continue;
+                }
+
+                // The parser reports "\ No newline at end of file" as an unchanged
+                // line; it counts on neither side.
+                if ($line->isUnchanged() && str_starts_with($line->content(), '\\ No newline')) {
+                    continue;
+                }
+
+                if ($line->isAdded()) {
+                    $added[$path][$newLine] = $line->content();
+                }
+
+                ++$newLine;
+            }
         }
     }
 
