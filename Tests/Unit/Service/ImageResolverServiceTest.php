@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Netresearch\RteCKEditorImage\Tests\Unit\Service;
 
+use Netresearch\RteCKEditorImage\Domain\Model\LinkDto;
 use Netresearch\RteCKEditorImage\Service\Exception\NonPublicFileException;
 use Netresearch\RteCKEditorImage\Service\ImageResolverService;
 use Netresearch\RteCKEditorImage\Utils\ProcessedFilesHandler;
@@ -23,12 +24,14 @@ use Psr\Log\LogLevel as PsrLogLevel;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
+use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Log\LogManager;
 use TYPO3\CMS\Core\Resource\Exception\FileDoesNotExistException;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Resource\ResourceStorage;
 use TYPO3\CMS\Core\Resource\Security\SvgSanitizer;
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\TypoScript\AST\Node\RootNode;
 use TYPO3\CMS\Core\TypoScript\FrontendTypoScript;
 
@@ -1523,5 +1526,88 @@ final class ImageResolverServiceTest extends TestCase
         $this->resourceFactoryMock->expects(self::never())->method('getFileObject');
 
         self::assertFalse($this->service->isNonPublicFile(0));
+    }
+
+    private function siteRequest(): ServerRequest
+    {
+        return (new ServerRequest('https://www.example.com/en/page/'))
+            ->withAttribute('site', new Site('test', 1, ['base' => 'https://www.example.com/']));
+    }
+
+    /**
+     * @return array<string, array{array<string, string>, string}>
+     */
+    public static function forceAbsoluteUrlImageSourceProvider(): array
+    {
+        return [
+            'option set'    => [['noScale' => '1', 'forceAbsoluteUrl' => '1'], 'https://www.example.com/fileadmin/a.jpg'],
+            'option absent' => [['noScale' => '1'], '/fileadmin/a.jpg'],
+        ];
+    }
+
+    /**
+     * @param array<string, string> $conf
+     *
+     * @see https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1008
+     */
+    #[Test]
+    #[DataProvider('forceAbsoluteUrlImageSourceProvider')]
+    public function resolveMakesImageSourceAbsoluteOnlyWhenRequested(array $conf, string $expectedSrc): void
+    {
+        $file = $this->createFileInStorageMock(true);
+        $file->method('getPublicUrl')->willReturn('/fileadmin/a.jpg');
+
+        $this->resourceFactoryMock->method('getFileObject')->with(1)->willReturn($file);
+
+        $dto = $this->service->resolve(['data-htmlarea-file-uid' => '1'], $conf, $this->siteRequest());
+
+        self::assertNotNull($dto);
+        self::assertSame($expectedSrc, $dto->src);
+    }
+
+    /**
+     * @see https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1008
+     */
+    #[Test]
+    public function sanitizeCaptionHtmlMakesLinkAbsoluteWithRequest(): void
+    {
+        $result = $this->callPrivateMethod($this->service, 'sanitizeCaptionHtml', ['See <a href="/page">home</a>', null, $this->siteRequest()]);
+
+        self::assertSame('See <a href="https://www.example.com/page">home</a>', $result);
+    }
+
+    #[Test]
+    public function sanitizeCaptionHtmlKeepsRelativeLinkWithoutRequest(): void
+    {
+        $result = $this->callPrivateMethod($this->service, 'sanitizeCaptionHtml', ['See <a href="/page">home</a>', null, null]);
+
+        self::assertSame('See <a href="/page">home</a>', $result);
+    }
+
+    /**
+     * @return array<string, array{bool, string}>
+     */
+    public static function popupUrlProvider(): array
+    {
+        return [
+            'option set'    => [true, 'https://www.example.com/fileadmin/a.jpg'],
+            'option absent' => [false, '/fileadmin/a.jpg'],
+        ];
+    }
+
+    /**
+     * @see https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1008
+     */
+    #[Test]
+    #[DataProvider('popupUrlProvider')]
+    public function buildPopupLinkDtoMakesUrlAbsoluteOnlyWhenRequested(bool $forceAbsoluteUrl, string $expectedUrl): void
+    {
+        $file = $this->createFileMock();
+        $file->method('getPublicUrl')->willReturn('/fileadmin/a.jpg');
+
+        $link = $this->callPrivateMethod($this->service, 'buildPopupLinkDto', [$file, $this->siteRequest(), $forceAbsoluteUrl]);
+
+        self::assertInstanceOf(LinkDto::class, $link);
+        self::assertSame($expectedUrl, $link->url);
     }
 }

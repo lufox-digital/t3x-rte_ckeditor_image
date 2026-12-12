@@ -146,6 +146,11 @@ lib.parseFunc_RTE {
             #         maxFileSizeForAuto = 2000000
             #     }
             # }
+
+            # forceAbsoluteUrl: absolute image src, image link and caption
+            # link URLs, for example in an e-mail copy of lib.parseFunc_RTE.
+            # Set it on tags.img too. See Integration/Advanced-Configuration.rst
+            # preUserFunc.forceAbsoluteUrl = 1
         }
     }
     nonTypoTagStdWrap.HTMLparser.tags.img.fixAttrib {

@@ -281,6 +281,53 @@ The extension handles SVG files with special processing:
    SVG files are served as-is. Ensure your SVGs are sanitized before upload
    to prevent XSS vulnerabilities.
 
+Absolute URLs for e-mail
+========================
+
+.. versionadded:: 13.12.0
+
+   ``forceAbsoluteUrl`` for the image and figure renderers.
+
+Mail clients cannot resolve relative URLs. Text that is rendered for an e-mail
+usually goes through a copy of ``lib.parseFunc_RTE`` whose ``tags.a`` sets
+``typolink.forceAbsoluteUrl = 1``. That setting reaches only links in the text.
+Images and the links around block images are rendered by this extension, so
+set ``forceAbsoluteUrl`` inside the ``preUserFunc`` blocks of the copy too:
+
+..  code-block:: typoscript
+    :caption: E-mail copy of lib.parseFunc_RTE
+
+    lib.parseFunc_RTE-Mail =< lib.parseFunc_RTE
+    lib.parseFunc_RTE-Mail {
+        tags.a.typolink.forceAbsoluteUrl = 1
+        tags.img.preUserFunc.forceAbsoluteUrl = 1
+        externalBlocks.figure.stdWrap.preUserFunc.forceAbsoluteUrl = 1
+    }
+
+With the option, the renderers write absolute URLs for:
+
+-  the ``src`` of the image,
+-  the link of a linked block image (``t3://`` links are resolved by typolink
+   with ``forceAbsoluteUrl``, other relative links get the host),
+-  the links in a figure caption,
+-  the popup link of an image with click-to-enlarge.
+
+A relative path gets scheme and host of the site base, which typolink also
+uses for page links, so images and links of one text share one host. Without
+a site base with a host, scheme and host of the current request are used. A
+path without leading slash also gets the path of the TYPO3 installation.
+URLs that already have a scheme, such as files on a CDN, stay unchanged.
+The website output is not affected, because the option is set on the copy
+only.
+
+The option does not cover:
+
+-  images without a file reference (no ``data-htmlarea-file-uid``), which
+   the extension outputs unchanged,
+-  images and links inside a ``<figure>`` that holds no image, for example a
+   table: their content is rendered with ``lib.parseFunc_RTE``, not with
+   the copy.
+
 Performance Optimization
 ========================
 

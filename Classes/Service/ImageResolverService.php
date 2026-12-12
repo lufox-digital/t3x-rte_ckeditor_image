@@ -227,6 +227,12 @@ class ImageResolverService
                 throw new FileDoesNotExistException();
             }
 
+            $forceAbsoluteUrl = AbsoluteUrl::isRequested($conf);
+
+            if ($forceAbsoluteUrl) {
+                $src = AbsoluteUrl::make($src, $request);
+            }
+
             // Get lazy loading configuration
             $lazyLoading = $this->getLazyLoadingConfiguration($request);
 
@@ -235,8 +241,9 @@ class ImageResolverService
 
             // CRITICAL: Caption XSS prevention. The figcaption markup is reduced to
             // the inline allowlist; the data-caption attribute is plain text.
-            $caption = $this->figureCaptionHtml !== null
-                ? $this->sanitizeCaptionHtml($this->figureCaptionHtml, $this->captionLinkUrlResolver)
+            $captionLinkRequest = $forceAbsoluteUrl ? $request : null;
+            $caption            = $this->figureCaptionHtml !== null
+                ? $this->sanitizeCaptionHtml($this->figureCaptionHtml, $this->captionLinkUrlResolver, $captionLinkRequest)
                 : '';
 
             if ($caption === '') {
@@ -267,7 +274,7 @@ class ImageResolverService
                 $link = $this->buildLinkDto($linkAttributes, $attributes, $request);
             } elseif ($this->isPopupAttributeSet($attributes)) {
                 // Auto-generate popup link for standalone images with zoom attributes
-                $link = $this->buildPopupLinkDto($systemImage, $request);
+                $link = $this->buildPopupLinkDto($systemImage, $request, $forceAbsoluteUrl);
             }
 
             return new ImageRenderingDto(
@@ -560,16 +567,20 @@ class ImageResolverService
      * protocol allowlist of validateLinkUrl(); t3:// links are resolved with
      * $linkUrlResolver and become text when they cannot be resolved.
      *
-     * @param string                         $captionHtml     Unsanitized inner HTML of the figcaption
-     * @param (Closure(string): string)|null $linkUrlResolver Resolver for t3:// URLs
+     * @param string                         $captionHtml        Unsanitized inner HTML of the figcaption
+     * @param (Closure(string): string)|null $linkUrlResolver    Resolver for t3:// URLs
+     * @param ServerRequestInterface|null    $absoluteUrlRequest Request to make relative link URLs absolute with, null to keep them (TypoScript forceAbsoluteUrl)
      *
      * @return string Sanitized HTML, safe to print without further escaping
      */
-    private function sanitizeCaptionHtml(string $captionHtml, ?Closure $linkUrlResolver): string
-    {
+    private function sanitizeCaptionHtml(
+        string $captionHtml,
+        ?Closure $linkUrlResolver,
+        ?ServerRequestInterface $absoluteUrlRequest = null,
+    ): string {
         $sanitized = CaptionSanitizer::sanitize(
             $captionHtml,
-            function (string $href) use ($linkUrlResolver): ?string {
+            function (string $href) use ($linkUrlResolver, $absoluteUrlRequest): ?string {
                 if ($linkUrlResolver instanceof Closure && str_starts_with(strtolower($href), 't3:')) {
                     try {
                         $href = trim($linkUrlResolver($href));
@@ -586,7 +597,13 @@ class ImageResolverService
                     return null;
                 }
 
-                return $this->validateLinkUrl($href) ? $href : null;
+                if (!$this->validateLinkUrl($href)) {
+                    return null;
+                }
+
+                return $absoluteUrlRequest instanceof ServerRequestInterface
+                    ? AbsoluteUrl::make($href, $absoluteUrlRequest)
+                    : $href;
             },
         );
 
@@ -884,20 +901,26 @@ class ImageResolverService
      * Auto-generates a popup link pointing to the full-size original image
      * when zoom/clickenlarge attributes are present but no explicit link.
      *
-     * @param File                   $systemImage System image file
-     * @param ServerRequestInterface $request     Current request
+     * @param File                   $systemImage      System image file
+     * @param ServerRequestInterface $request          Current request
+     * @param bool                   $forceAbsoluteUrl Make the image URL absolute (TypoScript forceAbsoluteUrl)
      *
      * @return LinkDto|null Popup link DTO or null
      */
     private function buildPopupLinkDto(
         File $systemImage,
         ServerRequestInterface $request,
+        bool $forceAbsoluteUrl = false,
     ): ?LinkDto {
         // Get the full-size original image URL for popup
         $url = $systemImage->getPublicUrl();
 
         if ($url === null || $url === '') {
             return null;
+        }
+
+        if ($forceAbsoluteUrl) {
+            $url = AbsoluteUrl::make($url, $request);
         }
 
         // Get popup configuration from TypoScript

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Netresearch\RteCKEditorImage\Controller;
 
 use Netresearch\RteCKEditorImage\Domain\Model\ImageRenderingDto;
+use Netresearch\RteCKEditorImage\Service\AbsoluteUrl;
 use Netresearch\RteCKEditorImage\Service\Exception\NonPublicFileException;
 use Netresearch\RteCKEditorImage\Service\ImageAttributeParser;
 use Netresearch\RteCKEditorImage\Service\ImageRenderingService;
@@ -247,7 +248,7 @@ class ImageRenderingAdapter
         }
 
         // Resolve t3:// URLs to actual URLs
-        $linkAttributes['href'] = $this->resolveTypo3LinkUrl($linkAttributes['href'], $request);
+        $linkAttributes['href'] = $this->resolveTypo3LinkUrl($linkAttributes['href'], $conf, $request);
 
         // Wrap in <a> tag
         return $this->wrapInLink($currentVal, $linkAttributes);
@@ -650,9 +651,10 @@ class ImageRenderingAdapter
                     return $this->extractLinkInnerContent($linkHtml);
                 }
 
-                // Resolve t3:// URLs that would normally be resolved by tags.a processing
-                if (str_starts_with($linkAttributes['href'], 't3://')) {
-                    $linkAttributes['href'] = $this->resolveTypo3LinkUrl($linkAttributes['href'], $request);
+                // Resolve t3:// URLs that would normally be resolved by tags.a processing;
+                // with forceAbsoluteUrl every relative URL is made absolute (#1008)
+                if (str_starts_with($linkAttributes['href'], 't3://') || AbsoluteUrl::isRequested($conf)) {
+                    $linkAttributes['href'] = $this->resolveTypo3LinkUrl($linkAttributes['href'], $conf, $request);
                     $innerContent           = $this->extractLinkInnerContent($linkHtml);
 
                     if ($innerContent !== '') {
@@ -741,7 +743,7 @@ class ImageRenderingAdapter
 
         // Resolve t3:// links (needed when used via externalBlocks.a custom TypoScript)
         if (isset($linkAttributes['href'])) {
-            $linkAttributes['href'] = $this->resolveTypo3LinkUrl($linkAttributes['href'], $request);
+            $linkAttributes['href'] = $this->resolveTypo3LinkUrl($linkAttributes['href'], $conf, $request);
         }
 
         // Reconstruct the link with processed content
@@ -751,20 +753,33 @@ class ImageRenderingAdapter
     /**
      * Resolve TYPO3 internal link references (t3://) to actual URLs.
      *
+     * With forceAbsoluteUrl in the TypoScript configuration, t3:// links are
+     * resolved by typolink with forceAbsoluteUrl, and other relative URLs get
+     * scheme and host of the current request (#1008).
+     *
      * @param string                 $url     The URL to resolve
+     * @param array<string, mixed>   $conf    TypoScript configuration of the user function
      * @param ServerRequestInterface $request Current request
      *
      * @return string Resolved URL, or original URL if resolution fails
      */
-    private function resolveTypo3LinkUrl(string $url, ServerRequestInterface $request): string
+    private function resolveTypo3LinkUrl(string $url, array $conf, ServerRequestInterface $request): string
     {
+        $forceAbsoluteUrl = AbsoluteUrl::isRequested($conf);
+
         // URI schemes are case-insensitive (RFC 3986, section 3.1)
         if (!str_starts_with(strtolower($url), 't3://') || !$this->cObj instanceof ContentObjectRenderer) {
-            return $url;
+            return $forceAbsoluteUrl ? AbsoluteUrl::make($url, $request) : $url;
+        }
+
+        $typolink = ['parameter' => $url];
+
+        if ($forceAbsoluteUrl) {
+            $typolink['forceAbsoluteUrl'] = true;
         }
 
         $this->cObj->setRequest($request);
-        $resolved = $this->cObj->typoLink_URL(['parameter' => $url]);
+        $resolved = $this->cObj->typoLink_URL($typolink);
 
         return $resolved !== '' ? $resolved : $url;
     }
@@ -829,8 +844,8 @@ class ImageRenderingAdapter
      */
     private function extractLinkInnerContent(string $linkHtml): string
     {
-        // Use regex to extract content between <a...> and </a>
-        if (preg_match('/<a[^>]*>(.*)<\/a>/is', $linkHtml, $matches) === 1) {
+        // Content between <a...> and </a>; a quoted attribute value can hold ">"
+        if (preg_match('/<a\b(?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+>(.*)<\/a>/is', $linkHtml, $matches) === 1) {
             return $matches[1];
         }
 
@@ -919,7 +934,7 @@ class ImageRenderingAdapter
 
         // Resolve t3:// links before passing to service
         if ($linkAttributes !== [] && isset($linkAttributes['href'])) {
-            $linkAttributes['href'] = $this->resolveTypo3LinkUrl($linkAttributes['href'], $request);
+            $linkAttributes['href'] = $this->resolveTypo3LinkUrl($linkAttributes['href'], $conf, $request);
         }
 
         // Pass link attributes to resolver if image is wrapped in <a>
@@ -934,7 +949,7 @@ class ImageRenderingAdapter
             $dto = $this->resolverService
                 ->withFigureCaption(
                     $parsed['captionHtml'] ?? '',
-                    fn (string $url): string => $this->resolveTypo3LinkUrl($url, $request),
+                    fn (string $url): string => $this->resolveTypo3LinkUrl($url, $conf, $request),
                 )
                 ->resolve($imageAttributes, $conf, $request, $linkAttributesOrNull, $figureClassOrNull, $figureWidthOrNull);
         } catch (NonPublicFileException) {
