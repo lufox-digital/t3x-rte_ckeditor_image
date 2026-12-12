@@ -1,1 +1,0 @@
-- `forceAbsoluteUrl = 1` inside the `preUserFunc` of `tags.img` and `externalBlocks.figure.stdWrap` makes the image `src`, the link of a block image, the caption links and the popup link absolute. Set it on a copy of `lib.parseFunc_RTE` that renders e-mail text; the website output stays relative ([#1008](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1008)).

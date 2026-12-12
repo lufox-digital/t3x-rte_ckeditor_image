@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.12.0] - 2026-12-12
+
+### Added
+
+- `forceAbsoluteUrl = 1` inside the `preUserFunc` of `tags.img` and `externalBlocks.figure.stdWrap` makes the image `src`, the link of a block image, the caption links and the popup link absolute. Set it on a copy of `lib.parseFunc_RTE` that renders e-mail text; the website output stays relative ([#1008](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1008)).
+
 ## [13.11.1] - 2026-12-12
 
 ### Changed
@@ -1132,7 +1138,8 @@ _See [GitHub release](https://github.com/netresearch/t3x-rte_ckeditor_image/rele
 - Update image reference index ([#45](https://github.com/netresearch/t3x-rte_ckeditor_image/pull/45), [#62](https://github.com/netresearch/t3x-rte_ckeditor_image/pull/62))
 - Compatibility with TYPO3 CMS 9.x
 
-[Unreleased]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.11.1...HEAD
+[Unreleased]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.12.0...HEAD
+[13.12.0]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.11.1...v13.12.0
 [13.11.1]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.11.0...v13.11.1
 [13.11.0]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.10.5...v13.11.0
 [13.10.5]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.10.4...v13.10.5
