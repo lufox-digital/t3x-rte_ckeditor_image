@@ -1610,4 +1610,63 @@ final class ImageResolverServiceTest extends TestCase
         self::assertInstanceOf(LinkDto::class, $link);
         self::assertSame($expectedUrl, $link->url);
     }
+
+    /**
+     * @return array<string, array{array<string, string>, string}>
+     */
+    public static function figureCaptionLinkProvider(): array
+    {
+        return [
+            'option set'    => [['noScale' => '1', 'forceAbsoluteUrl' => '1'], 'See <a href="https://www.example.com/page">home</a>'],
+            'option absent' => [['noScale' => '1'], 'See <a href="/page">home</a>'],
+        ];
+    }
+
+    /**
+     * The figure caption replaces data-caption; its links become absolute only with forceAbsoluteUrl.
+     *
+     * @param array<string, string> $conf
+     *
+     * @see https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1008
+     */
+    #[Test]
+    #[DataProvider('figureCaptionLinkProvider')]
+    public function resolveMakesFigureCaptionLinkAbsoluteOnlyWhenRequested(array $conf, string $expectedCaption): void
+    {
+        $file = $this->createFileInStorageMock(true);
+        $file->method('getPublicUrl')->willReturn('/fileadmin/a.jpg');
+
+        $this->resourceFactoryMock->expects(self::once())->method('getFileObject')->with(1)->willReturn($file);
+
+        $dto = $this->service
+            ->withFigureCaption('See <a href="/page">home</a>')
+            ->resolve(['data-htmlarea-file-uid' => '1', 'data-caption' => 'Plain caption'], $conf, $this->siteRequest());
+
+        self::assertNotNull($dto);
+        self::assertSame($expectedCaption, $dto->caption);
+    }
+
+    /**
+     * A zoom image without a link gets a popup link; its URL is absolute only with forceAbsoluteUrl.
+     *
+     * @param array<string, string> $conf
+     *
+     * @see https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1008
+     */
+    #[Test]
+    #[DataProvider('forceAbsoluteUrlImageSourceProvider')]
+    public function resolveMakesPopupLinkUrlAbsoluteOnlyWhenRequested(array $conf, string $expectedUrl): void
+    {
+        $file = $this->createFileInStorageMock(true);
+        $file->method('getPublicUrl')->willReturn('/fileadmin/a.jpg');
+
+        $this->resourceFactoryMock->expects(self::once())->method('getFileObject')->with(1)->willReturn($file);
+
+        $dto = $this->service->resolve(['data-htmlarea-file-uid' => '1', 'data-htmlarea-zoom' => '1'], $conf, $this->siteRequest());
+
+        self::assertNotNull($dto);
+        self::assertInstanceOf(LinkDto::class, $dto->link);
+        self::assertTrue($dto->link->isPopup);
+        self::assertSame($expectedUrl, $dto->link->url);
+    }
 }

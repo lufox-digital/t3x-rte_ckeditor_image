@@ -1453,6 +1453,34 @@ final class ImageRenderingAdapterTest extends TestCase
     }
 
     /**
+     * With forceAbsoluteUrl a t3:// link is resolved by typolink with forceAbsoluteUrl (#1008).
+     */
+    #[Test]
+    public function renderLinkPassesForceAbsoluteUrlToTypolinkForT3Link(): void
+    {
+        $linkHtml = '<a href="t3://page?uid=42">Visit our page</a>';
+
+        $this->adapter->setContentObjectRenderer($this->contentObjectRenderer);
+        $this->attributeParser
+            ->method('parseLinkWithImages')
+            ->willReturn([
+                'link'   => ['href' => 't3://page?uid=42'],
+                'images' => [],
+            ]);
+
+        $this->contentObjectRenderer
+            ->expects(self::once())
+            ->method('typoLink_URL')
+            ->with(self::identicalTo(['parameter' => 't3://page?uid=42', 'forceAbsoluteUrl' => true]))
+            ->willReturn('https://www.example.com/my-page/');
+
+        $result = $this->adapter->renderLink($linkHtml, ['forceAbsoluteUrl' => '1'], $this->request);
+
+        self::assertStringContainsString('href="https://www.example.com/my-page/"', $result);
+        self::assertStringContainsString('Visit our page', $result);
+    }
+
+    /**
      * @return array<string, array{string}>
      */
     public static function quotedGreaterThanTitleProvider(): array
