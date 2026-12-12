@@ -1453,6 +1453,45 @@ final class ImageRenderingAdapterTest extends TestCase
     }
 
     /**
+     * @return array<string, array{string}>
+     */
+    public static function quotedGreaterThanTitleProvider(): array
+    {
+        return [
+            'raw >'         => ['1 > 0'],
+            'entity >'      => ['1 &gt; 0'],
+            'single quoted' => ["1 > 0' data-x='y"],
+        ];
+    }
+
+    /**
+     * A ">" inside a quoted attribute value does not end the opening tag (#1008).
+     */
+    #[Test]
+    #[DataProvider('quotedGreaterThanTitleProvider')]
+    public function renderLinkKeepsLinkTextWhenAttributeHoldsGreaterThan(string $title): void
+    {
+        $linkHtml = str_contains($title, "'")
+            ? "<a href='/page' title='" . $title . "'>Read</a>"
+            : '<a href="/page" title="' . $title . '">Read</a>';
+        $request = (new ServerRequest('https://www.example.com/'))
+            ->withAttribute('site', new Site('test', 1, ['base' => 'https://www.example.com/']));
+
+        $this->adapter->setContentObjectRenderer($this->contentObjectRenderer);
+        $this->attributeParser
+            ->method('parseLinkWithImages')
+            ->willReturn([
+                'link'   => ['href' => '/page'],
+                'images' => [],
+            ]);
+
+        $result = $this->adapter->renderLink($linkHtml, ['forceAbsoluteUrl' => '1'], $request);
+
+        self::assertStringContainsString('href="https://www.example.com/page"', $result);
+        self::assertSame('Read', strip_tags($result));
+    }
+
+    /**
      * Test that renderLink processes inline images and reconstructs link.
      *
      * This is the key test for the "links spanning text and inline images" fix.

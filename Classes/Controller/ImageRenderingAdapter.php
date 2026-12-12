@@ -844,8 +844,8 @@ class ImageRenderingAdapter
      */
     private function extractLinkInnerContent(string $linkHtml): string
     {
-        // Use regex to extract content between <a...> and </a>
-        if (preg_match('/<a[^>]*>(.*)<\/a>/is', $linkHtml, $matches) === 1) {
+        // Content between <a...> and </a>; a quoted attribute value can hold ">"
+        if (preg_match('/<a\b(?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+>(.*)<\/a>/is', $linkHtml, $matches) === 1) {
             return $matches[1];
         }
 
