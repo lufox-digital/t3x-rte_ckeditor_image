@@ -3,7 +3,7 @@ Copyright (c) 2025-2026 Lufox Digital GmbH
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- Managed by agent: keep sections and order; edit content, not structure. Last updated: 2026-11-08 -->
+<!-- Managed by agent: keep sections and order; edit content, not structure. Last updated: 2026-12-12 -->
 
 # AGENTS.md -- Tests
 
@@ -42,6 +42,7 @@ Tests/
     DataHandling/SoftReference/   RteImageSoftReferenceParserTest
     Listener/TCA/                 RteSoftrefEnforcerTest
     Utils/                        ProcessedFilesHandlerTest
+    Build/                        CheckUnitCoverageDiffScriptTest (runs Build/Scripts/check-unit-coverage-diff.php on Fixtures/)
   Functional/                   -- Tests with TYPO3 context + SQLite database
     Controller/                   ImageRenderingAdapterTypoScriptTest, FigureCaptionRenderingTest, etc.
     Service/                      ImageRenderingIntegrationTest, PartialPathResolutionTest
@@ -77,6 +78,7 @@ Tests/
 | Fuzz tests | `composer ci:fuzz` | 10,000 runs per target |
 | Mutation tests | `composer ci:mutation` | Infection, runs unit tests first |
 | Unit coverage | `composer ci:coverage:unit` | Outputs to `.Build/coverage-unit/` |
+| Unit coverage of changed lines | `composer ci:coverage:unit:diff` | Runs unit coverage, then lists changed `Classes/` statement lines no unit test reaches (non-zero exit); base `origin/main`, other base via `-- <base>` or `COVERAGE_DIFF_BASE`; committed changes only |
 | Functional coverage | `composer ci:coverage:functional` | Outputs to `.Build/coverage/` |
 | All CI checks | `composer ci:test` | lint + phpstan + rector + cgl + unit + js + functional |
 
@@ -138,7 +140,7 @@ Tests/
 - [ ] Fixtures are minimal and focused
 - [ ] No hardcoded credentials or paths in tests
 - [ ] Coverage has not decreased
-- [ ] New production code is reached by a unit test: SonarCloud reads only unit coverage (`sonar.php.coverage.reportPaths=.Build/logs/clover-unit.xml`; functional coverage goes to `clover.xml`), so code covered only by functional tests counts as uncovered and lowers new-code coverage, which can fail the `new_coverage` gate. If a functional test already covers the path, tighten that test (e.g. filter by uid) instead of adding production code for it
+- [ ] New production code is reached by a unit test: SonarCloud reads only unit coverage (`sonar.php.coverage.reportPaths=.Build/logs/clover-unit.xml`; functional coverage goes to `clover.xml`), so code covered only by functional tests counts as uncovered and lowers new-code coverage, which can fail the `new_coverage` gate. If a functional test already covers the path, tighten that test (e.g. filter by uid) instead of adding production code for it. Check before pushing with `composer ci:coverage:unit:diff` (needs Xdebug or PCOV; `php Build/Scripts/check-unit-coverage-diff.php` reuses an existing `.Build/logs/clover-unit.xml`)
 
 ## Security
 

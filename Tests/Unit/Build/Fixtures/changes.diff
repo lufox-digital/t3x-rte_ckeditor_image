@@ -1,0 +1,38 @@
+diff --git a/Classes/Service/Alpha.php b/Classes/Service/Alpha.php
+index 1111111..2222222 100644
+--- a/Classes/Service/Alpha.php
++++ b/Classes/Service/Alpha.php
+@@ -9,0 +10,4 @@ final class Alpha
++    public function run(): int
++    {
++        return ++$this->count;
++        // comment
+@@ -30,2 +33,0 @@ final class Alpha
+-        $removed = 1;
+-        $removedToo = 2;
+diff --git a/Classes/Service/Beta.php b/Classes/Service/Beta.php
+index 3333333..4444444 100644
+--- a/Classes/Service/Beta.php
++++ b/Classes/Service/Beta.php
+@@ -19,4 +19,4 @@ final class Beta
+     {
+         $a = 1;
+-        $b = 2;
+-        $c = 3;
++++$b;
++        $c = 4;
+diff --git a/Classes/AGENTS.md b/Classes/AGENTS.md
+index 6666666..7777777 100644
+--- a/Classes/AGENTS.md
++++ b/Classes/AGENTS.md
+@@ -3 +3 @@
+-Old note.
++New note.
+diff --git a/Classes/Service/Gone.php b/Classes/Service/Gone.php
+deleted file mode 100644
+index 5555555..0000000
+--- a/Classes/Service/Gone.php
++++ /dev/null
+@@ -1,2 +0,0 @@
+-<?php
+-// gone

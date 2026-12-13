@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Trimmed from a real .Build/logs/clover-unit.xml: absolute file names, files nested in packages, signatures as type="method". -->
+<coverage generated="1797115227">
+  <project timestamp="1797115227" name="Clover Coverage">
+    <package name="Netresearch\RteCKEditorImage\Service">
+      <file name="/srv/project/Classes/Service/Alpha.php">
+        <line num="10" type="method" name="run" visibility="public" complexity="1" crap="2" count="0"/>
+        <line num="12" type="stmt" count="0"/>
+        <line num="20" type="stmt" count="0"/>
+      </file>
+      <file name="/srv/project/Classes/Service/Beta.php">
+        <line num="11" type="stmt" count="0"/>
+        <line num="21" type="stmt" count="0"/>
+        <line num="22" type="stmt" count="1"/>
+      </file>
+    </package>
+  </project>
+</coverage>
