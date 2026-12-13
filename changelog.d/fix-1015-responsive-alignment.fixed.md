@@ -1,1 +1,0 @@
-- On screens narrower than 768px, images and figures with `image-left` or `image-right` now become centered blocks, as `image-alignment.css` describes. The responsive rule used only the class, so the `img.image-left` and `figure.image-left` base rules kept them floated ([#1015](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1015)).
