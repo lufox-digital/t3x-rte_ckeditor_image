@@ -12,6 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [13.12.1] - 2026-12-13
+
+### Added
+
+- `composer ci:coverage:unit:diff` runs the unit tests with coverage and lists each statement line in `Classes/` that the branch added or changed since `origin/main` and that no unit test reaches; it exits non-zero when it finds one. A different base goes in as an argument (`composer ci:coverage:unit:diff -- <base>`) or as `COVERAGE_DIFF_BASE`; `php Build/Scripts/check-unit-coverage-diff.php` checks against an existing `.Build/logs/clover-unit.xml` without running the tests again ([#1016](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1016)).
+
+### Fixed
+
+- A style from the style dropdown acts on every block image in the selection. Before, it applied or removed the style on the first image only, while the dropdown showed the style as active when any selected image had it ([#1014](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1014)).
+
+- On screens narrower than 768px, images and figures with `image-left` or `image-right` now become centered blocks, as `image-alignment.css` describes. The responsive rule used only the class, so the `img.image-left` and `figure.image-left` base rules kept them floated ([#1015](https://github.com/lufox-digital/t3x-rte_ckeditor_image/issues/1015)).
+
 ## [13.12.0] - 2026-12-12
 
 ### Added
@@ -1138,7 +1150,8 @@ _See [GitHub release](https://github.com/netresearch/t3x-rte_ckeditor_image/rele
 - Update image reference index ([#45](https://github.com/netresearch/t3x-rte_ckeditor_image/pull/45), [#62](https://github.com/netresearch/t3x-rte_ckeditor_image/pull/62))
 - Compatibility with TYPO3 CMS 9.x
 
-[Unreleased]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.12.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.12.1...HEAD
+[13.12.1]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.12.0...v13.12.1
 [13.12.0]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.11.1...v13.12.0
 [13.11.1]: https://github.com/lufox-digital/t3x-rte_ckeditor_image/compare/v13.11.0...v13.11.1
 [13.11.0]: https://github.com/netresearch/t3x-rte_ckeditor_image/compare/v13.10.5...v13.11.0
