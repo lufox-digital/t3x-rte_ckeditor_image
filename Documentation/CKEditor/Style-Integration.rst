@@ -231,14 +231,18 @@ Event: getAffectedBlocks
 
 .. code-block:: javascript
 
-   this.listenTo(styleUtils, 'getAffectedBlocks', (event, [style, element]) => {
-       if (style.element === 'img') {
-           for (const item of editor.model.document.selection.getFirstRange().getItems()) {
-               if (item.name === 'typo3image') {
-                   event.return = [item];  // Return typo3image element
-                   break;
-               }
+   this.listenTo(styleUtils, 'getAffectedBlocks', (event, [style]) => {
+       if (style.element !== 'img') {
+           return;
+       }
+       const images = [];
+       for (const item of editor.model.document.selection.getFirstRange().getItems()) {
+           if (item.name === 'typo3image') {
+               images.push(item);
            }
+       }
+       if (images.length > 0) {
+           event.return = images;  // Every selected typo3image element
        }
    });
 
@@ -246,17 +250,18 @@ Event: getAffectedBlocks
 
 1. **Check Style Element**: Only process img styles
 
-2. **Find typo3image**: Iterate to find typo3image in selection
+2. **Collect typo3image elements**: Iterate the selection and collect every typo3image
 
-3. **Return Element**: ``event.return = [item]``
+3. **Return Elements**: ``event.return = images``
 
-   - Return array with single typo3image element
-   - StyleUtils will apply style changes to this element
-
-4. **Break Loop**: Once found, stop searching
+   - Return an array with every selected typo3image element
+   - The style command applies or removes the style on each of them
 
 .. note::
-   StyleUtils can affect multiple blocks (e.g., multiple paragraphs selected). For images, typically only one image is selected.
+   A style acts on every block image in the selection, the same way the style
+   command treats several selected paragraphs. The style shows as active when
+   at least one selected image has all of its classes, so choosing it then
+   removes it from every selected image.
 
 GeneralHtmlSupport Integration
 ===============================
@@ -485,14 +490,18 @@ Plugin Integration (JavaScript)
            });
 
            // Return affected elements
-           this.listenTo(styleUtils, 'getAffectedBlocks', (event, [style, element]) => {
-               if (style.element === 'img') {
-                   for (const item of editor.model.document.selection.getFirstRange().getItems()) {
-                       if (item.name === 'typo3image') {
-                           event.return = [item];
-                           break;
-                       }
+           this.listenTo(styleUtils, 'getAffectedBlocks', (event, [style]) => {
+               if (style.element !== 'img') {
+                   return;
+               }
+               const images = [];
+               for (const item of editor.model.document.selection.getFirstRange().getItems()) {
+                   if (item.name === 'typo3image') {
+                       images.push(item);
                    }
+               }
+               if (images.length > 0) {
+                   event.return = images;
                }
            });
 

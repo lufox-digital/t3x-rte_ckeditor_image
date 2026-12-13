@@ -389,14 +389,18 @@ Returns correct model element for style operations:
 
 .. code-block:: javascript
 
-   this.listenTo(styleUtils, 'getAffectedBlocks', (event, [style, element]) => {
-       if (style.element === 'img') {
-           for (const item of editor.model.document.selection.getFirstRange().getItems()) {
-               if (item.name === 'typo3image') {
-                   event.return = [item];
-                   break;
-               }
+   this.listenTo(styleUtils, 'getAffectedBlocks', (event, [style]) => {
+       if (style.element !== 'img') {
+           return;
+       }
+       const images = [];
+       for (const item of editor.model.document.selection.getFirstRange().getItems()) {
+           if (item.name === 'typo3image') {
+               images.push(item);
            }
+       }
+       if (images.length > 0) {
+           event.return = images;
        }
    });
 
