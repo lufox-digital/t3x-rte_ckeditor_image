@@ -32,7 +32,7 @@ class ValidationIssueTypeTest extends TestCase
     #[Test]
     public function processedImageSrcHasExpectedValue(): void
     {
-        self::assertSame('processed_image_src', ValidationIssueType::ProcessedImageSrc->value);
+        self::assertSame(ValidationIssueType::ProcessedImageSrc, ValidationIssueType::from('processed_image_src'));
     }
 
     #[Test]
