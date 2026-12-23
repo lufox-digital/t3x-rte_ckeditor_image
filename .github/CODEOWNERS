@@ -1,19 +1,9 @@
 # Copyright (c) 2025-2026 Lufox Digital GmbH
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# CODEOWNERS for netresearch/t3x-rte_ckeditor_image
-# These owners will be requested for review when someone opens a pull request.
+# Only the paths below have an owner. For all others no person or team is
+# requested automatically; to ask for a review, name a person on the pull request.
 # See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
-# Default owners for everything in the repo
-* @lufox-digital/typo3
-
-# GitHub Actions and CI/CD configuration
-.github/ @lufox-digital/typo3
-
 # Security-sensitive files
-SECURITY.md @lufox-digital/sec @lufox-digital/typo3
-
-# Documentation
-Documentation/ @lufox-digital/typo3
-*.md @lufox-digital/typo3
+SECURITY.md @lufox-digital/sec
