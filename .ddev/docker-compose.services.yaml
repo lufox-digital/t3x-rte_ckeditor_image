@@ -37,7 +37,7 @@ services:
   # Ofelia for cron jobs (TYPO3 scheduler)
   ofelia:
     container_name: ddev-${DDEV_SITENAME}-ofelia
-    image: ghcr.io/netresearch/ofelia:latest
+    image: ghcr.io/lufox-digital/ofelia:latest
     restart: unless-stopped
     depends_on:
       - web
