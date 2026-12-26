@@ -3,7 +3,7 @@
 
 # Ofelia configuration for TYPO3 scheduler jobs
 # This runs the TYPO3 scheduler every minute
-# Uses ghcr.io/netresearch/ofelia for TYPO3-optimized cron handling
+# Uses ghcr.io/lufox-digital/ofelia for TYPO3-optimized cron handling
 
 services:
   web:
