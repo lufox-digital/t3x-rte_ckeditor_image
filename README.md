@@ -429,7 +429,20 @@ gh attestation verify <downloaded-file> \
   --repo lufox-digital/t3x-rte_ckeditor_image
 ```
 
-Releases published before the organisation rename (2026-12-04) carry the old signer identity `https://github.com/netresearch/…`, so this command rejects them. Do not widen the pattern to the old name. Verify such a release with `gh attestation verify <file> --owner netresearch --format json` and check that `.[].verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier` is `151247`, the immutable ID of our organisation (path derived from the sigstore-go source, not yet tried on a real release).
+Releases published before the organisation rename (2026-12-04) carry the old signer identity `https://github.com/netresearch/…`, so this command rejects them. Do not widen the pattern to the old name. Verify such a release against the immutable ID of our organisation (`151247`) and a signing time before the rename instead (steps tested on 2026-12-28 with gh 2.108.0 on release files of two other repositories of ours):
+
+```bash
+set -o pipefail
+FILE=rte-ckeditor-image-13.11.0.zip   # an archive; checksums.txt has no build provenance
+gh attestation download "$FILE" --owner lufox-digital
+BUNDLE="sha256:$(sha256sum "$FILE" | cut -d' ' -f1).jsonl"   # the download wrote this file
+TZ=UTC gh attestation verify "$FILE" \
+  --bundle "$BUNDLE" --owner netresearch --format json \
+  | jq -e 'length > 0 and all(.[]; .verificationResult.signature.certificate.sourceRepositoryOwnerIdentifier == "151247"
+      and (.verificationResult.verifiedTimestamps | length > 0 and all(.[]; (.timestamp | sub("\\.[0-9]+"; "") | fromdateiso8601) < ("2026-12-04T07:05:24Z" | fromdateiso8601))))'
+```
+
+The file is ours when the last command prints `true` and exits 0. Without `--bundle`, `gh` does not find the attestation.
 
 See [SLSA](https://slsa.dev) for the framework overview and [the attestations index](https://github.com/lufox-digital/t3x-rte_ckeditor_image/attestations) for this project's published provenance.
 
