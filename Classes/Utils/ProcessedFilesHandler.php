@@ -48,8 +48,8 @@ class ProcessedFilesHandler
         // Process the file with the given configuration
         try {
             return $this->imageService->applyProcessingInstructions($file, $imageConfiguration);
-        } catch (Exception) {
-            throw new ProcessedFileException('Could not create processed file', 1716565499);
+        } catch (Exception $e) {
+            throw new ProcessedFileException('Could not create processed file', 1716565499, $e);
         }
     }
 }
