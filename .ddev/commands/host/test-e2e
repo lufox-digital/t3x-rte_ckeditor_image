@@ -16,13 +16,20 @@ echo "Running E2E tests for RTE CKEditor Image..."
 echo "Target: https://v13.rte-ckeditor-image.ddev.site"
 echo ""
 
+# The image has to carry the browsers of the installed package version.
+PLAYWRIGHT_VERSION="$(sed -n 's/.*"@playwright\/test": "\([0-9.]*\)".*/\1/p' package.json)"
+if [ -z "$PLAYWRIGHT_VERSION" ]; then
+  echo "Tests/E2E/package.json names no exact version of @playwright/test." >&2
+  exit 1
+fi
+
 # Run Playwright tests in official container
 docker run --rm \
   --network=ddev_default \
   -v "$(pwd)":/app \
   -w /app \
   -e BASE_URL=https://v13.rte-ckeditor-image.ddev.site \
-  mcr.microsoft.com/playwright:v1.66.0-noble \
+  "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble" \
   /bin/bash -c "npm install && npx playwright test"
 
 echo ""
