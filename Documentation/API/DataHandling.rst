@@ -322,10 +322,13 @@ Enable Detailed Logging
    $GLOBALS['TYPO3_CONF_VARS']['LOG']['Netresearch']['RteCKEditorImage']['writerConfiguration'] = [
        \Psr\Log\LogLevel::DEBUG => [
            \TYPO3\CMS\Core\Log\Writer\FileWriter::class => [
-               'logFile' => 'typo3temp/var/log/rte_ckeditor_image.log'
-           ]
-       ]
+               'logFileInfix' => 'rte_ckeditor_image',
+           ],
+       ],
    ];
+
+TYPO3 writes the file to its log directory, ``var/log/`` in a Composer project:
+``typo3_rte_ckeditor_image_<hash>.log``.
 
 Check Processed Files
 ---------------------
