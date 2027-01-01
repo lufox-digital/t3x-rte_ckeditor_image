@@ -18,6 +18,7 @@ use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Set\ValueObject\LevelSetList;
 use Rector\Set\ValueObject\SetList;
+use Ssch\TYPO3Rector\Notifications\Christmas2026;
 use Ssch\TYPO3Rector\Set\Typo3LevelSetList;
 
 return static function (RectorConfig $rectorConfig): void {
@@ -56,6 +57,8 @@ return static function (RectorConfig $rectorConfig): void {
 
     // Skip some rules
     $rectorConfig->skip([
+        // Prints a donation request and ends Rector with exit code 1, checks no code
+        Christmas2026::class,
         CatchExceptionNameMatchingTypeRector::class,
         ClassPropertyAssignToConstructorPromotionRector::class,
         RemoveUselessParamTagRector::class,
