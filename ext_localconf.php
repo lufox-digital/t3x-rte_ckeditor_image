@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 use Netresearch\RteCKEditorImage\Database\RteImagesDbHook;
 
-defined('TYPO3') || exit;
+defined('TYPO3') || exit();
 
 call_user_func(static function (): void {
     // Register DataHandler hook for RTE image processing.

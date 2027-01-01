@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
-defined('TYPO3') || exit;
+defined('TYPO3') || exit();
 
 /**
  * TCA override for tt_content table.
