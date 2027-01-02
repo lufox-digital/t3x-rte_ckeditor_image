@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, expectElement } from './helpers/frontend';
 import { gotoFrontendPage, requireCondition } from './helpers/typo3-backend';
 
 /**
@@ -19,7 +19,7 @@ import { gotoFrontendPage, requireCondition } from './helpers/typo3-backend';
  */
 
 test.describe('Inline Image Functionality', () => {
-  test('inline images with image-inline class render correctly', async ({ page }) => {
+  test('inline images with image-inline class render correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find images with inline class
@@ -33,10 +33,10 @@ test.describe('Inline Image Functionality', () => {
     expect(count, 'Expected inline images in demo content').toBeGreaterThan(0);
 
     // Verify at least one inline image is visible
-    await expect(inlineImages.first()).toBeVisible();
+    await expectElement(inlineImages.first()).toBeVisible();
   });
 
-  test('image-inline class applies inline-block display', async ({ page }) => {
+  test('image-inline class applies inline-block display', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const inlineImages = page.locator('img.image-inline');
@@ -45,14 +45,14 @@ test.describe('Inline Image Functionality', () => {
     expect(count, 'Expected inline images in demo content').toBeGreaterThan(0);
 
     const firstInline = inlineImages.first();
-    await expect(firstInline).toBeVisible();
+    await expectElement(firstInline).toBeVisible();
 
     // Verify display is inline or inline-block
     const display = await firstInline.evaluate(el => getComputedStyle(el).display);
     expect(['inline', 'inline-block']).toContain(display);
   });
 
-  test('inline images allow text flow on same line', async ({ page }) => {
+  test('inline images allow text flow on same line', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find paragraphs containing inline images
@@ -69,7 +69,7 @@ test.describe('Inline Image Functionality', () => {
     expect(textContent).toBeTruthy();
   });
 
-  test('inline images preserve data attributes', async ({ page }) => {
+  test('inline images preserve data attributes', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const inlineImages = page.locator('img.image-inline[data-htmlarea-file-uid]');
@@ -86,7 +86,7 @@ test.describe('Inline Image Functionality', () => {
 });
 
 test.describe('Inline Image CSS', () => {
-  test('inline image CSS styles are loaded', async ({ page }) => {
+  test('inline image CSS styles are loaded', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Check if inline image styles are available by creating a test element
@@ -110,7 +110,7 @@ test.describe('Inline Image CSS', () => {
 });
 
 test.describe('Inline Image Differentiation', () => {
-  test('block and inline images have different display styles', async ({ page }) => {
+  test('block and inline images have different display styles', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const blockImages = page.locator(
@@ -146,7 +146,7 @@ test.describe('Inline Image Differentiation', () => {
 });
 
 test.describe('Linked Inline Images', () => {
-  test('inline images can be wrapped in links', async ({ page }) => {
+  test('inline images can be wrapped in links', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find linked inline images
@@ -163,7 +163,7 @@ test.describe('Linked Inline Images', () => {
     expect(href).toBeTruthy();
   });
 
-  test('linked inline images maintain inline display', async ({ page }) => {
+  test('linked inline images maintain inline display', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const linkedInlineImages = page.locator('a > img.image-inline');
@@ -180,7 +180,7 @@ test.describe('Linked Inline Images', () => {
 });
 
 test.describe('Inline Image Attributes', () => {
-  test('inline images preserve width and height attributes', async ({ page }) => {
+  test('inline images preserve width and height attributes', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const inlineImages = page.locator('img.image-inline[width][height]');
@@ -198,7 +198,7 @@ test.describe('Inline Image Attributes', () => {
     expect(parseInt(height as string)).toBeGreaterThan(0);
   });
 
-  test('inline images preserve alt text', async ({ page }) => {
+  test('inline images preserve alt text', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const inlineImages = page.locator('img.image-inline');

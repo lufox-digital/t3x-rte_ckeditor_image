@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, expectElement } from './helpers/frontend';
 
 /**
  * E2E tests for error handling and security edge cases.
@@ -26,13 +26,12 @@ test.describe('Error Handling & Edge Cases', () => {
   // edge-case content from the main demo page
   const ERROR_PAGE = '/error-handling-tests';
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto(ERROR_PAGE);
-    await page.waitForLoadState('networkidle');
+  test.beforeEach(async ({ frontend: page }) => {
+    await page.goto(ERROR_PAGE, { waitUntil: 'networkidle' });
   });
 
   test.describe('Missing File (CE 20)', () => {
-    test('page renders without PHP error when file is missing', async ({ page }) => {
+    test('page renders without PHP error when file is missing', async ({ frontend: page }) => {
       // CE 20 references a non-existent file (data-htmlarea-file-uid="9999").
       // The page should still load without a 500 error or TYPO3 error screen.
       const content = await page.content();
@@ -51,7 +50,7 @@ test.describe('Error Handling & Edge Cases', () => {
       ).toBeGreaterThan(0);
     });
 
-    test('missing file does not cause 500 error', async ({ page }) => {
+    test('missing file does not cause 500 error', async ({ frontend: page }) => {
       // Navigate fresh and check the HTTP response status
       const response = await page.goto(ERROR_PAGE);
       expect(response?.status(), 'Page should return 200, not 500').toBe(200);
@@ -59,7 +58,7 @@ test.describe('Error Handling & Edge Cases', () => {
   });
 
   test.describe('XSS Prevention (CE 21)', () => {
-    test('script tags in rendered HTML are escaped', async ({ page }) => {
+    test('script tags in rendered HTML are escaped', async ({ frontend: page }) => {
       // CE 21 has alt text containing HTML-encoded script tags.
       // The key security check: raw <script> tags must NOT appear as
       // executable HTML in the rendered output (innerHTML).
@@ -80,7 +79,7 @@ test.describe('Error Handling & Edge Cases', () => {
       expect(containerHtml).not.toMatch(/<script[\s>]/i);
     });
 
-    test('script tags in caption are escaped', async ({ page }) => {
+    test('script tags in caption are escaped', async ({ frontend: page }) => {
       // CE 21's figcaption contains a <script> tag — it must be escaped
       const ceContainer = page.locator('#c21');
       expect(
@@ -106,21 +105,20 @@ test.describe('Error Handling & Edge Cases', () => {
       }
     });
 
-    test('no JavaScript dialogs fire on page load', async ({ page }) => {
+    test('no JavaScript dialogs fire on page load', async ({ frontend: page }) => {
       // If XSS payloads were not escaped, alert(1) would fire.
       // We listen for any dialog event — none should occur.
       let dialogFired = false;
       let dialogMessage = '';
 
-      page.on('dialog', async (dialog) => {
+      await page.on('dialog', async (dialog) => {
         dialogFired = true;
         dialogMessage = dialog.message();
         await dialog.dismiss();
       });
 
       // Re-navigate to trigger any XSS payloads
-      await page.goto(ERROR_PAGE);
-      await page.waitForLoadState('networkidle');
+      await page.goto(ERROR_PAGE, { waitUntil: 'networkidle' });
 
       // Give any deferred scripts a moment to execute
       await page.waitForTimeout(1000);
@@ -133,7 +131,7 @@ test.describe('Error Handling & Edge Cases', () => {
   });
 
   test.describe('Special Characters (CE 22)', () => {
-    test('Unicode characters in alt text render correctly', async ({ page }) => {
+    test('Unicode characters in alt text render correctly', async ({ frontend: page }) => {
       // CE 22 has two images:
       //   1st: alt with quotes ("double" and 'single')
       //   2nd: alt with Unicode (äöü éàè 日本語)
@@ -158,7 +156,7 @@ test.describe('Error Handling & Edge Cases', () => {
       expect(alt).toContain('日本語');
     });
 
-    test('quote characters in alt text are properly handled', async ({ page }) => {
+    test('quote characters in alt text are properly handled', async ({ frontend: page }) => {
       // CE 22's first image has quotes in alt
       const ceContainer = page.locator('#c22');
       const img = ceContainer.locator('img').first();
@@ -176,7 +174,7 @@ test.describe('Error Handling & Edge Cases', () => {
   });
 
   test.describe('Empty Alt Text (CE 23)', () => {
-    test('empty alt renders as alt="" attribute, not missing alt', async ({ page }) => {
+    test('empty alt renders as alt="" attribute, not missing alt', async ({ frontend: page }) => {
       // CE 23 has alt="" — for accessibility, the attribute must be present
       // but empty, NOT omitted entirely
       const ceContainer = page.locator('#c23');
@@ -199,7 +197,7 @@ test.describe('Error Handling & Edge Cases', () => {
   });
 
   test.describe('Whitespace-Only Caption (CE 24)', () => {
-    test('whitespace-only caption is handled gracefully', async ({ page }) => {
+    test('whitespace-only caption is handled gracefully', async ({ frontend: page }) => {
       // CE 24 has <figcaption>   </figcaption> (whitespace only).
       // The extension should either:
       //   a) Skip the figure wrapper entirely (treat as no caption), or
@@ -228,7 +226,7 @@ test.describe('Error Handling & Edge Cases', () => {
       } else {
         // Behavior (a): no figure wrapper — image is standalone
         // This is the preferred behavior: whitespace-only caption = no caption
-        await expect(img.first()).toBeVisible();
+        await expectElement(img.first()).toBeVisible();
       }
 
       // Either way, the page should not have layout issues
@@ -238,7 +236,7 @@ test.describe('Error Handling & Edge Cases', () => {
   });
 
   test.describe('Link + Zoom Conflict (CE 25)', () => {
-    test('popup takes priority over link per selectTemplate()', async ({ page }) => {
+    test('popup takes priority over link per selectTemplate()', async ({ frontend: page }) => {
       // CE 25 has both <a href="..."> wrapper AND data-htmlarea-zoom="true".
       // Per ImageRenderingService.selectTemplate(), priority is:
       //   Popup > Link > Caption > Standalone
@@ -263,7 +261,7 @@ test.describe('Error Handling & Edge Cases', () => {
       ).toBeGreaterThan(0);
     });
 
-    test.skip('link + zoom conflict does not produce nested links', async ({ page }) => {
+    test.skip('link + zoom conflict does not produce nested links', async ({ frontend: page }) => {
       // SKIP: Blocked by bug #619 — extension produces nested <a> tags when
       // both link and zoom are present. Zoom template's <a> should replace
       // the original link wrapper.

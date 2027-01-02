@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, expectElement } from './helpers/frontend';
 import { gotoFrontendPage } from './helpers/typo3-backend';
 
 /**
@@ -20,7 +20,7 @@ import { gotoFrontendPage } from './helpers/typo3-backend';
  * @see https://github.com/netresearch/t3x-rte_ckeditor_image/issues/594
  */
 test.describe('t3:// Link Resolution (#594)', () => {
-  test.skip('t3:// links resolve to real URLs, not raw protocol', async ({ page }) => {
+  test.skip('t3:// links resolve to real URLs, not raw protocol', async ({ frontend: page }) => {
     // SKIP: typoLink_URL() does not resolve t3://page?uid=1 in CI.
     // The extension code is correct (proven by unit tests), but the
     // minimal E2E site configuration lacks full routing context.
@@ -41,7 +41,7 @@ test.describe('t3:// Link Resolution (#594)', () => {
     expect(href).toMatch(/^\//);
   });
 
-  test('image inside resolved t3:// link renders correctly', async ({ page }) => {
+  test('image inside resolved t3:// link renders correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const t3Links = page.locator('a.test-t3-link');
@@ -49,7 +49,7 @@ test.describe('t3:// Link Resolution (#594)', () => {
 
     // The image inside the resolved link should have a valid src
     const img = t3Links.first().locator('img');
-    await expect(img).toBeVisible();
+    await expectElement(img).toBeVisible();
 
     const src = await img.getAttribute('src');
     expect(src).toBeTruthy();
@@ -60,7 +60,7 @@ test.describe('t3:// Link Resolution (#594)', () => {
     expect(alt).toBe('T3 Linked Image');
   });
 
-  test('t3:// linked image has single <a> wrapper (no duplicates)', async ({ page }) => {
+  test('t3:// linked image has single <a> wrapper (no duplicates)', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const t3Links = page.locator('a.test-t3-link');

@@ -38,30 +38,39 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  # E2E (Playwright) across TYPO3 versions x extension-setup variants.
-  # Variants exercise the extension under different sitepackage / FSC /
-  # Bootstrap-Package combinations to surface regressions that are only
-  # visible in specific configurations. See Build/Scripts/runTests.sh -X
-  # for variant definitions.
-  #
-  # Blocking: all six "e2e / E2E (TYPO3 <ver>, <variant>)" contexts are
-  # listed in the repo's `default` branch ruleset as required status
-  # checks, so a failing variant blocks merge. Keep the job name, the
-  # typo3-versions matrix, and the setup-variants list in sync with the
-  # ruleset's required_status_checks — renaming any of them silently
-  # detaches the requirement (the old context never reports and the PR
-  # stays BLOCKED waiting on it).
+  # PRs run the worker suite once. The queue checks the combined tree
+  # with Chromium on both supported TYPO3 versions and all three variants.
   e2e:
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
     uses: lufox-digital/typo3-ci-workflows/.github/workflows/e2e.yml@main
     permissions:
       contents: read
     with:
-      typo3-versions: '["^13.4.21","^14.3"]'
+      typo3-versions: ${{ github.event_name == 'merge_group' && '["^13.4.21","^14.3"]' || '["^13.4.21"]' }}
       typo3-packages: '["typo3/cms-core","typo3/cms-rte-ckeditor"]'
-      setup-variants: '["fsc","core-only","bootstrap"]'
+      setup-variants: ${{ github.event_name == 'merge_group' && '["fsc","core-only","bootstrap"]' || '["fsc"]' }}
       setup-script: 'Build/Scripts/ci-e2e.sh'
       db-image: '' # The shared runner provisions the isolated test database.
       artifact-path: |
         Tests/E2E/playwright-report/
         Tests/E2E/test-results/
       timeout-minutes: 45
+
+  # Both events must report the same required check. The reusable workflow
+  # fails if any matrix cell fails. Reject a skipped or cancelled call too.
+  e2e-required:
+    name: E2E required
+    needs: e2e
+    if: always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: Require the selected E2E suite to pass
+        env:
+          RESULT: ${{ needs.e2e.result }}
+        run: test "$RESULT" = success

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, expectElement } from './helpers/frontend';
 import { gotoFrontendPage } from './helpers/typo3-backend';
 
 /**
@@ -21,7 +21,7 @@ import { gotoFrontendPage } from './helpers/typo3-backend';
  * @see https://github.com/netresearch/t3x-rte_ckeditor_image/issues/718
  */
 test.describe('Link Default Attributes (#718)', () => {
-  test('external links with target="_blank" have rel="noreferrer"', async ({ page }) => {
+  test('external links with target="_blank" have rel="noreferrer"', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Scope to **explicitly-seeded** test fixtures that carry `target="_blank"` in
@@ -52,7 +52,7 @@ test.describe('Link Default Attributes (#718)', () => {
     }
   });
 
-  test('figure-wrapped linked images get rel="noreferrer" (#799)', async ({ page }) => {
+  test('figure-wrapped linked images get rel="noreferrer" (#799)', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Regression for #799: figure-wrapped linked images go through our Fluid
@@ -74,7 +74,7 @@ test.describe('Link Default Attributes (#718)', () => {
     const figureLink = page
       .locator('table figure.image > a[href="https://typo3.org"][target="_blank"]:has(img)')
       .first();
-    await expect(figureLink, 'CE 10752 table-figure linked image should be present').toBeVisible();
+    await expectElement(figureLink, 'CE 10752 table-figure linked image should be present').toBeVisible();
 
     const rel = await figureLink.getAttribute('rel');
     expect(
@@ -83,7 +83,7 @@ test.describe('Link Default Attributes (#718)', () => {
     ).toContain('noreferrer');
   });
 
-  test('linked inline images preserve target attribute', async ({ page }) => {
+  test('linked inline images preserve target attribute', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Same scoping rationale as above — assert against the explicitly-seeded
@@ -108,7 +108,7 @@ test.describe('Link Default Attributes (#718)', () => {
     expect(rel, 'Linked image with target="_blank" should have rel containing "noreferrer"').toContain('noreferrer');
   });
 
-  test('links are not double-wrapped after processing', async ({ page }) => {
+  test('links are not double-wrapped after processing', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Get all links that contain images

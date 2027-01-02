@@ -1,6 +1,6 @@
 #!/bin/bash
 
-## Description: Run E2E tests using Playwright in Docker
+## Description: Run E2E tests using Rustwright and Blood in Docker
 ## Usage: test-e2e
 ## Example: ddev test-e2e
 
@@ -30,7 +30,7 @@ docker run --rm \
   -w /app \
   -e BASE_URL=https://v13.rte-ckeditor-image.ddev.site \
   "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble" \
-  /bin/bash -c "npm install && npx playwright test"
+  /bin/bash -c "npm ci && npm test"
 
 echo ""
 echo "E2E tests completed!"

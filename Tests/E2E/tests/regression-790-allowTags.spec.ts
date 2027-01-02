@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers/frontend';
 import { gotoFrontendPage } from './helpers/typo3-backend';
 
 /**
@@ -47,7 +47,7 @@ test.describe('Regression: #790 plain RTE bodytext rendering', () => {
   // everywhere catches future regressions that might re-introduce the
   // encoding under setups other than core-only too.
 
-  test('plain <p> bodytext renders without entity-encoded artifacts', async ({ page }) => {
+  test('plain <p> bodytext renders without entity-encoded artifacts', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const html = await page.content();

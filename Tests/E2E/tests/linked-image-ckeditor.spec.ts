@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, expectElement } from './helpers/frontend';
 import { gotoFrontendPage } from './helpers/typo3-backend';
 
 /**
@@ -22,7 +22,7 @@ import { gotoFrontendPage } from './helpers/typo3-backend';
  */
 
 test.describe('Linked Image Rendering (#565)', () => {
-  test('page renders without errors', async ({ page }) => {
+  test('page renders without errors', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Should not contain TYPO3 error messages
@@ -31,7 +31,7 @@ test.describe('Linked Image Rendering (#565)', () => {
     expect(content).not.toContain('TypoScript configuration error');
   });
 
-  test('linked image has exactly one <a> wrapper', async ({ page }) => {
+  test('linked image has exactly one <a> wrapper', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find the test-linked-image class we added to the test content
@@ -46,7 +46,7 @@ test.describe('Linked Image Rendering (#565)', () => {
 
     // The link should contain an img
     const img = linkedImages.first().locator('img');
-    await expect(img).toBeVisible();
+    await expectElement(img).toBeVisible();
 
     // Verify href is correct
     const href = await linkedImages.first().getAttribute('href');
@@ -57,7 +57,7 @@ test.describe('Linked Image Rendering (#565)', () => {
     expect(target).toBe('_blank');
   });
 
-  test('linked image does not have duplicate <a> tags', async ({ page }) => {
+  test('linked image does not have duplicate <a> tags', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Get the full HTML to check for duplicates
@@ -72,7 +72,7 @@ test.describe('Linked Image Rendering (#565)', () => {
     // NOT: <a class="test-linked-image"><a><img></a></a> (duplicate)
 
     const linkedImageLink = page.locator('a.test-linked-image');
-    await expect(linkedImageLink).toBeVisible();
+    await expectElement(linkedImageLink).toBeVisible();
 
     // Check that the image is a DIRECT descendant of the link, not wrapped in another <a>
     const innerHtml = await linkedImageLink.innerHTML();
@@ -84,7 +84,7 @@ test.describe('Linked Image Rendering (#565)', () => {
     expect(nestedLinkCount).toBe(0);
   });
 
-  test('simple linked image renders with single link', async ({ page }) => {
+  test('simple linked image renders with single link', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find simple link test content
@@ -98,7 +98,7 @@ test.describe('Linked Image Rendering (#565)', () => {
 
     // Should contain image
     const img = simpleLinks.first().locator('img');
-    await expect(img).toBeVisible();
+    await expectElement(img).toBeVisible();
 
     // Verify href
     const href = await simpleLinks.first().getAttribute('href');
@@ -110,7 +110,7 @@ test.describe('Linked Image Rendering (#565)', () => {
     expect(nestedLinks).toBeNull();
   });
 
-  test('linked image to netresearch.de renders correctly', async ({ page }) => {
+  test('linked image to netresearch.de renders correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find the test-figure-linked class (now on the <a> element, not figure)
@@ -128,7 +128,7 @@ test.describe('Linked Image Rendering (#565)', () => {
 
     // Should contain an image
     const img = linkedImages.first().locator('img');
-    await expect(img).toBeVisible();
+    await expectElement(img).toBeVisible();
 
     // No nested links
     const innerHtml = await linkedImages.first().innerHTML();
@@ -136,7 +136,7 @@ test.describe('Linked Image Rendering (#565)', () => {
     expect(nestedLinks).toBeNull();
   });
 
-  test('linked image preserves all link attributes', async ({ page }) => {
+  test('linked image preserves all link attributes', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const linkedImage = page.locator('a.test-linked-image');
@@ -159,7 +159,7 @@ test.describe('Linked Image Rendering (#565)', () => {
 });
 
 test.describe('Linked Image vs Popup Image Distinction', () => {
-  test('linked images do NOT have data-popup attribute', async ({ page }) => {
+  test('linked images do NOT have data-popup attribute', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Linked images should NOT have data-popup (that's for click-to-enlarge)
@@ -173,7 +173,7 @@ test.describe('Linked Image vs Popup Image Distinction', () => {
     expect(popup).toBeNull();
   });
 
-  test('popup images have data-popup attribute', async ({ page }) => {
+  test('popup images have data-popup attribute', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find popup links (from click-to-enlarge content)
@@ -183,10 +183,10 @@ test.describe('Linked Image vs Popup Image Distinction', () => {
     expect(popupCount, 'Expected popup images in demo content').toBeGreaterThan(0);
 
     // Popup links should have data-popup="true"
-    await expect(popupLinks.first()).toHaveAttribute('data-popup', 'true');
+    await expectElement(popupLinks.first()).toHaveAttribute('data-popup', 'true');
   });
 
-  test('linked images and popup images can coexist on same page', async ({ page }) => {
+  test('linked images and popup images can coexist on same page', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find linked images (our test content)
@@ -206,16 +206,16 @@ test.describe('Linked Image vs Popup Image Distinction', () => {
     // Both types should be renderable on the same page without conflicts
     // This is a sanity check that our fix doesn't break popup images
     if (linkedCount > 0) {
-      await expect(linkedImages.first()).toBeVisible();
+      await expectElement(linkedImages.first()).toBeVisible();
     }
     if (popupCount > 0) {
-      await expect(popupImages.first()).toBeVisible();
+      await expectElement(popupImages.first()).toBeVisible();
     }
   });
 });
 
 test.describe('Image Rendering Service Integration', () => {
-  test('linked images have processed image paths', async ({ page }) => {
+  test('linked images have processed image paths', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const linkedImage = page.locator('a.test-linked-image img');
@@ -232,7 +232,7 @@ test.describe('Image Rendering Service Integration', () => {
     expect(src).toMatch(/(fileadmin|_processed_)/);
   });
 
-  test('linked images preserve alt text', async ({ page }) => {
+  test('linked images preserve alt text', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const linkedImage = page.locator('a.test-linked-image img');
@@ -245,7 +245,7 @@ test.describe('Image Rendering Service Integration', () => {
     expect(alt).toBe('Linked Image');
   });
 
-  test('test-figure-linked images have correct structure', async ({ page }) => {
+  test('test-figure-linked images have correct structure', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // test-figure-linked class is on the <a> element
@@ -257,7 +257,7 @@ test.describe('Image Rendering Service Integration', () => {
     // The link should contain an image directly
     // NOT: a > a > img (duplicate links)
     const img = linkedImages.first().locator('img');
-    await expect(img).toBeVisible();
+    await expectElement(img).toBeVisible();
 
     // Verify image has correct attributes
     const alt = await img.getAttribute('alt');

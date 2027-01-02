@@ -402,7 +402,7 @@ The full development guide — code standards, CI matrix, PR checklist, security
 - **PHP-CS-Fixer** (`@Symfony` ruleset, risky rules enabled).
 - **Rector** for automated TYPO3 modernization (`ssch/typo3-rector`).
 - **PHPUnit** unit and functional suites with SQLite-backed functional tests.
-- **Playwright** E2E suite running against both v13 and v14 in CI.
+- [Browser tests](Tests/E2E/README.md) with Rustwright and Blood locally and on PRs. The merge queue runs Playwright with Chromium on TYPO3 13 and 14.
 - **Infection** mutation testing.
 - **php-fuzzer** fuzz harnesses for `ImageAttributeParser` and `RteImageSoftReferenceParser`.
 - **CI matrix**: PHP 8.2 / 8.3 / 8.4 / 8.5 / 8.6 × TYPO3 ^13.4 / ^14.3 — 10 combinations for build, plus blocking E2E on v13 and v14.
