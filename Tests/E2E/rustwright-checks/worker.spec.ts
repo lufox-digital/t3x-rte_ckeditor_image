@@ -8,9 +8,15 @@ import { test, expect } from '../tests/helpers/frontend';
 
 const requests: string[] = [];
 const server = createServer((req, res) => {
+  if (req.url === '/verify') {
+    res.end(req.headers.cookie || '');
+    return;
+  }
   if (req.url === '/') requests.push(req.headers.cookie || '');
   res.setHeader('Content-Type', 'text/html');
-  if (requests.length === 1) res.setHeader('Set-Cookie', 'secretMarker=old; HttpOnly; Path=/');
+  if (req.url === '/' && requests.length === 1) {
+    res.setHeader('Set-Cookie', 'probe=old; HttpOnly; Secure; SameSite=Strict; Path=/');
+  }
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.end('<p>Worker isolation</p>');
 });
@@ -31,8 +37,10 @@ test('seed state in the first tab', async ({ frontend: page, rustwrightWorker })
   if (!rustwrightWorker) throw new Error('Expected worker browser');
   firstStart = rustwrightWorker.starts;
   await page.goto('/');
+  // A clean second request proves isolation only if Blood accepted the first cookie.
+  expect(await page.evaluate(async () => (await fetch('/verify')).text())).toBe('probe=old');
   expect(await page.evaluate(async () => {
-    document.cookie = 'marker=old';
+    document.cookie = 'marker=old; Secure; SameSite=Strict';
     localStorage.setItem('marker', 'old');
     sessionStorage.setItem('marker', 'old');
     await caches.open('marker');
