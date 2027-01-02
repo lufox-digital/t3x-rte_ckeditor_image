@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, expectElement } from './helpers/frontend';
 import { gotoFrontendPage, requireCondition } from './helpers/typo3-backend';
 
 /**
@@ -31,7 +31,7 @@ test.describe('Links Spanning Text and Inline Images', () => {
    * within link text. The image must be processed but the link structure
    * (text + image + text) must be preserved.
    */
-  test('link with text before and after inline image renders correctly', async ({ page }) => {
+  test('link with text before and after inline image renders correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find links containing inline images with surrounding text
@@ -43,7 +43,7 @@ test.describe('Links Spanning Text and Inline Images', () => {
 
     // Check the first matching link
     const link = linksWithInlineImages.first();
-    await expect(link).toBeVisible();
+    await expectElement(link).toBeVisible();
 
     // Verify link has href attribute
     const href = await link.getAttribute('href');
@@ -51,7 +51,7 @@ test.describe('Links Spanning Text and Inline Images', () => {
 
     // Verify inline image is present inside the link
     const inlineImg = link.locator('img.image-inline');
-    await expect(inlineImg).toBeVisible();
+    await expectElement(inlineImg).toBeVisible();
 
     // Verify the image has been processed (has width/height or processed src)
     const imgSrc = await inlineImg.getAttribute('src');
@@ -71,7 +71,7 @@ test.describe('Links Spanning Text and Inline Images', () => {
    *
    * Pattern: <a href="..."><img> Documentation</a>
    */
-  test('link with inline image at beginning renders correctly', async ({ page }) => {
+  test('link with inline image at beginning renders correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find links starting with inline images
@@ -89,9 +89,9 @@ test.describe('Links Spanning Text and Inline Images', () => {
         foundLinkWithImageAtStart = true;
 
         // Verify the link structure
-        await expect(link).toBeVisible();
+        await expectElement(link).toBeVisible();
         const img = link.locator('img.image-inline').first();
-        await expect(img).toBeVisible();
+        await expectElement(img).toBeVisible();
 
         console.log('Found link with image at start:', innerHTML);
       }
@@ -105,7 +105,7 @@ test.describe('Links Spanning Text and Inline Images', () => {
    *
    * Pattern: <a href="...">Download PDF <img></a>
    */
-  test('link with inline image at end renders correctly', async ({ page }) => {
+  test('link with inline image at end renders correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find links ending with inline images
@@ -124,9 +124,9 @@ test.describe('Links Spanning Text and Inline Images', () => {
         if (imgMatch) {
           foundLinkWithImageAtEnd = true;
 
-          await expect(link).toBeVisible();
+          await expectElement(link).toBeVisible();
           const img = link.locator('img.image-inline').first();
-          await expect(img).toBeVisible();
+          await expectElement(img).toBeVisible();
 
           console.log('Found link with image at end:', innerHTML);
         }
@@ -142,7 +142,7 @@ test.describe('Links Spanning Text and Inline Images', () => {
    * Bug verification: Before the fix, inline images inside links would
    * sometimes get double-wrapped with anchor tags: <a><a><img></a></a>
    */
-  test('no duplicate anchor tags around inline images', async ({ page }) => {
+  test('no duplicate anchor tags around inline images', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Check for the malformed pattern: nested <a> tags
@@ -160,7 +160,7 @@ test.describe('Links Spanning Text and Inline Images', () => {
    * Validates that the link text and image are siblings within the <a> tag,
    * not separated into different elements.
    */
-  test('links with inline images maintain text-image structure', async ({ page }) => {
+  test('links with inline images maintain text-image structure', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const linksWithImages = page.locator('a:has(img.image-inline)');
@@ -190,7 +190,7 @@ test.describe('Inline Images in Tables', () => {
   /**
    * Test: Inline images in table cells render correctly.
    */
-  test('inline images in table cells render correctly', async ({ page }) => {
+  test('inline images in table cells render correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find tables containing inline images
@@ -200,7 +200,7 @@ test.describe('Inline Images in Tables', () => {
     requireCondition(count > 0, 'No tables with inline images found');
 
     const table = tablesWithImages.first();
-    await expect(table).toBeVisible();
+    await expectElement(table).toBeVisible();
 
     // Verify the inline images inside table cells
     const inlineImages = table.locator('td img.image-inline, th img.image-inline');
@@ -211,7 +211,7 @@ test.describe('Inline Images in Tables', () => {
     // Verify each image is properly rendered
     for (let i = 0; i < imgCount; i++) {
       const img = inlineImages.nth(i);
-      await expect(img).toBeVisible();
+      await expectElement(img).toBeVisible();
 
       // Should not be wrapped in figure
       const parent = img.locator('..');
@@ -223,7 +223,7 @@ test.describe('Inline Images in Tables', () => {
   /**
    * Test: Table cell text and inline images are not separated.
    */
-  test('table cell text and inline images remain together', async ({ page }) => {
+  test('table cell text and inline images remain together', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const cellsWithImages = page.locator('td:has(img.image-inline), th:has(img.image-inline)');
@@ -246,7 +246,7 @@ test.describe('Inline Images in Lists', () => {
   /**
    * Test: Inline images in list items render correctly.
    */
-  test('inline images in list items render correctly', async ({ page }) => {
+  test('inline images in list items render correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find list items containing inline images
@@ -256,10 +256,10 @@ test.describe('Inline Images in Lists', () => {
     requireCondition(count > 0, 'No list items with inline images found');
 
     const listItem = listItemsWithImages.first();
-    await expect(listItem).toBeVisible();
+    await expectElement(listItem).toBeVisible();
 
     const inlineImg = listItem.locator('img.image-inline').first();
-    await expect(inlineImg).toBeVisible();
+    await expectElement(inlineImg).toBeVisible();
 
     // Should not be wrapped in figure
     const parent = inlineImg.locator('..');
@@ -270,7 +270,7 @@ test.describe('Inline Images in Lists', () => {
   /**
    * Test: Both ordered and unordered lists work with inline images.
    */
-  test('both ordered and unordered lists support inline images', async ({ page }) => {
+  test('both ordered and unordered lists support inline images', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const ulWithImages = page.locator('ul li:has(img.image-inline)');
@@ -283,12 +283,12 @@ test.describe('Inline Images in Lists', () => {
 
     if (ulCount > 0) {
       const ulImg = ulWithImages.first().locator('img.image-inline').first();
-      await expect(ulImg).toBeVisible();
+      await expectElement(ulImg).toBeVisible();
     }
 
     if (olCount > 0) {
       const olImg = olWithImages.first().locator('img.image-inline').first();
-      await expect(olImg).toBeVisible();
+      await expectElement(olImg).toBeVisible();
     }
   });
 });
@@ -297,7 +297,7 @@ test.describe('Inline Images in Headings', () => {
   /**
    * Test: Inline images in headings render correctly.
    */
-  test('inline images in headings render correctly', async ({ page }) => {
+  test('inline images in headings render correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find headings containing inline images
@@ -307,10 +307,10 @@ test.describe('Inline Images in Headings', () => {
     requireCondition(count > 0, 'No headings with inline images found');
 
     const heading = headingsWithImages.first();
-    await expect(heading).toBeVisible();
+    await expectElement(heading).toBeVisible();
 
     const inlineImg = heading.locator('img.image-inline').first();
-    await expect(inlineImg).toBeVisible();
+    await expectElement(inlineImg).toBeVisible();
 
     // Should not be wrapped in figure
     const parent = inlineImg.locator('..');
@@ -325,7 +325,7 @@ test.describe('Inline Images in Headings', () => {
   /**
    * Test: Heading text and inline image are preserved together.
    */
-  test('heading text and inline image maintain structure', async ({ page }) => {
+  test('heading text and inline image maintain structure', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const headingsWithImages = page.locator('h1:has(img.image-inline), h2:has(img.image-inline), h3:has(img.image-inline)');
@@ -353,7 +353,7 @@ test.describe('General Inline Image Rendering', () => {
   /**
    * Test: All inline images have the image-inline class preserved.
    */
-  test('inline images preserve image-inline class', async ({ page }) => {
+  test('inline images preserve image-inline class', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const inlineImages = page.locator('img.image-inline');
@@ -374,7 +374,7 @@ test.describe('General Inline Image Rendering', () => {
   /**
    * Test: Inline images are not wrapped in figure elements.
    */
-  test('inline images are not wrapped in figure elements', async ({ page }) => {
+  test('inline images are not wrapped in figure elements', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const inlineImages = page.locator('img.image-inline');
@@ -395,7 +395,7 @@ test.describe('General Inline Image Rendering', () => {
   /**
    * Test: Inline images display inline (not block).
    */
-  test('inline images have inline display styling', async ({ page }) => {
+  test('inline images have inline display styling', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const inlineImages = page.locator('img.image-inline');

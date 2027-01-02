@@ -6,7 +6,7 @@
 #
 # CI wrapper for runTests.sh -s e2e.
 #
-# The reusable workflow netresearch/typo3-ci-workflows/.github/workflows/e2e.yml
+# The reusable workflow lufox-digital/typo3-ci-workflows/.github/workflows/e2e.yml
 # (with `setup-script: Build/Scripts/ci-e2e.sh`) invokes this script with no
 # arguments and exposes matrix env vars: E2E_TYPO3_VERSION (e.g. "^14.3") and
 # E2E_VARIANT (e.g. "core-only"). This wrapper translates those into the
@@ -56,6 +56,17 @@ echo "ci-e2e.sh: TYPO3 ${E2E_TYPO3_VERSION} (major ${TYPO3_MAJOR}), PHP ${PHP_VE
 # nothing for an instance installed separately from scratch and kills the job if
 # that resolve fails. The provisioner reads E2E_TYPO3_VERSION directly.
 export E2E_TYPO3_VERSION E2E_VARIANT="${VARIANT}"
-exec "${SCRIPT_DIR}/runTests.sh" \
-    -s e2e \
-    -p "${PHP_VERSION}"
+case "${GITHUB_EVENT_NAME:-pull_request}" in
+    pull_request)
+        config=playwright.rustwright-worker.config.ts
+        ;;
+    merge_group)
+        config=playwright.chromium.config.ts
+        ;;
+    *)
+        echo "Unexpected E2E event: ${GITHUB_EVENT_NAME}" >&2
+        exit 1
+        ;;
+esac
+echo "E2E configuration: ${config}"
+exec "${SCRIPT_DIR}/runTests.sh" -s e2e -p "${PHP_VERSION}" -- "--config=${config}"

@@ -41,7 +41,6 @@ export async function gotoFrontendPage(page: Page, path: string = '/'): Promise<
             }
             throw error;
         }
-        await page.waitForLoadState('networkidle');
 
         const status = response?.status() ?? 0;
         if (status >= 200 && status < 500) {
@@ -91,8 +90,6 @@ export async function loginToBackend(page: Page): Promise<void> {
     await passwordInput.fill(BACKEND_PASSWORD);
     await page.click('button[type="submit"]');
 
-    await page.waitForLoadState('networkidle', { timeout: 30000 });
-
     const backendIndicators = page.locator(
         '.modulemenu, .typo3-module-menu, [data-modulemenu], .scaffold, typo3-backend-sidebar-toggle'
     );
@@ -106,7 +103,6 @@ export async function loginToBackend(page: Page): Promise<void> {
 export async function navigateToContentEdit(page: Page, contentId: number = 1): Promise<void> {
     const editUrl = `${BASE_URL}/typo3/record/edit?edit[tt_content][${contentId}]=edit&returnUrl=/typo3/`;
     await page.goto(editUrl, { timeout: 30000 });
-    await page.waitForLoadState('networkidle');
 
     const moduleFrame = page.frameLocator('iframe').first();
     await moduleFrame.locator('.ck-editor__editable, .ck-content').first().waitFor({ timeout: 45000 });

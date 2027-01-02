@@ -51,10 +51,15 @@ Tests/
     TypoScript/                   ParseFuncIntegrationTest
     Controller/Fixtures/          CSV fixtures (pages.csv, sys_file.csv, sys_file_storage.csv)
   E2E/                          -- Playwright browser tests against real TYPO3 instances
-    tests/                        22 spec files covering image dialog, rendering, links, etc.
+    tests/                        Spec files covering image dialog, rendering, links, etc.
     tests/helpers/                typo3-backend.ts (shared login/navigation), selectors.ts
-    playwright.config.ts          Configuration
-    package.json                  Playwright dependency
+    playwright.config.ts          Local default (Rustwright and Blood per worker)
+    playwright.chromium.config.ts Full suite for the merge queue
+    playwright.blood.config.ts    Optional frontend checks (see E2E/README.md)
+    playwright.rustwright.config.ts  Same frontend specs via Rustwright and Blood
+    playwright.rustwright-worker.config.ts  Default per-worker reuse for single-origin frontend tests
+    smoke/                        Optional Rustwright smoke test with Blood
+    package.json                  Browser runners and commands
   JavaScript/                   -- Vitest unit tests for CKEditor 5 plugin
     tests/                        JS unit test files
     mocks/                        Mock modules
@@ -99,15 +104,17 @@ Tests/
 - Database driver: SQLite (`typo3DatabaseDriver=pdo_sqlite`)
 - Services accessed via `$this->get(ServiceClass::class)` (services are public in Services.yaml)
 
-## E2E Test Patterns (Playwright)
+## E2E Test Patterns (Playwright Test)
+
+- Use the shared `frontend` fixture for single-origin frontend specs and `expectElement` for element assertions. See E2E/README.md for isolation and browser selection.
 
 - Shared helpers in `tests/helpers/typo3-backend.ts` for login and navigation
 - `tests/backend-login.setup.ts` runs as the `setup` project, which `chromium` depends on: one backend login before the parallel workers start. Without it, the first logins of the same user race in TYPO3's `Registry::set()` and one fails with a duplicate `formProtectionSessionToken` entry (#926). Do not add a logout to a test: it deletes that entry and reopens the race
 - Selectors centralized in `tests/helpers/selectors.ts`
 - Each `test()` gets a fresh page -- module-level state does not persist
-- Always `waitForLoadState('networkidle')` after `page.goto()`
+- For navigation, rely on `page.goto()` and wait for the UI you need (backend shell after login, CKEditor in the edit iframe). Keep the separate save synchronization in `saveContentElement()`.
 - Playwright strict mode: use `.first()` when selectors could match multiple elements
-- Content element isolation: saving tests use dedicated CEs to avoid pollution. `playwright.config.ts` sets `fullyParallel`, so tests of one spec file also run concurrently and their order protects nothing: tests that write the same CE need `test.describe.configure({ mode: 'serial' })` (see `link-attributes-roundtrip.spec.ts`)
+- Content element isolation: saving tests use dedicated CEs to avoid pollution. `playwright.chromium.config.ts` sets `fullyParallel`, so tests of one spec file also run concurrently and their order protects nothing: tests that write the same CE need `test.describe.configure({ mode: 'serial' })` (see `link-attributes-roundtrip.spec.ts`)
 - CE map: `Fixtures/seed-content.php` is the source (one `// UID n:` comment per CE, naming the spec that uses it); specs reference theirs via a `CE_ID` constant. Do not copy uids into docs
 - `selectOption()` works only on a `<select>` (Playwright throws `Element is not a <select> element`); use `fill()` for a text-like `<input>`, and `check()`/`setChecked()` for a checkbox or radio
 - CKEditor's editing view does not keep width/height as DOM attributes: assert dimensions via the dialog fields (see `image-dialog-dimensions.spec.ts`), not the editing DOM
@@ -129,7 +136,7 @@ Tests/
 - CI matrix: PHP 8.2/8.3/8.4/8.5/8.6 x TYPO3 ^13.4.21/^14.3
 - CGL runs once, on the first PHP version of the matrix (currently 8.2); coverage upload is handled by the central workflow
 - JavaScript tests run once (not PHP/TYPO3 version dependent)
-- E2E matrix: TYPO3 ^13.4.21 + ^14.3 x setup-variants `[fsc, core-only, bootstrap]` = 6 jobs, all blocking required status checks in the `default` branch ruleset -- keep job names in sync with the ruleset (see the comment in `ci.yml`)
+- The default ruleset requires `E2E required`. PRs run Rustwright with Blood per worker on TYPO3 13 FSC. Only the merge queue runs Playwright with Chromium on TYPO3 13 and 14 across FSC, core-only and Bootstrap.
 
 ## PR Checklist
 

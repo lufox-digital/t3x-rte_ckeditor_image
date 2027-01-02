@@ -93,7 +93,7 @@ The Makefile defines DDEV/docs conveniences (`setup`, `start`, `stop`, `up`, `dd
 3. Pre-commit hooks run automatically: phplint -> php-cs-fixer -> phpstan
 4. Commit with conventional format (commitlint validates)
 5. Push and create PR
-6. CI runs: lint, phpstan, rector, unit tests, functional tests, E2E (all 6 E2E contexts blocking)
+6. CI runs: lint, phpstan, rector, unit tests, functional tests, E2E (Rustwright and Blood on PRs, full Chromium matrix in the merge queue)
 7. Address review feedback (CodeRabbit and Copilot auto-review)
 8. Merge via merge queue with `gh pr merge --merge --auto`
 
@@ -112,9 +112,9 @@ E2E_TYPO3_VERSION=13 E2E_VARIANT=fsc ./Build/Scripts/runTests.sh -s e2e -p 8.5  
 
 ## CI/CD
 
-Workflows in `.github/workflows/` are thin wrappers over centralized reusable workflows: `lufox-digital/typo3-ci-workflows` (ci, e2e, release, republish, security) and `lufox-digital/.github` (CodeQL, betterleaks, zizmor, community automation). The per-repo test matrix lives in `.github/workflows/ci.yml`; CGL and coverage cell selection are decided by the central workflow. Keep E2E job names in sync with the branch ruleset's required status checks (see the comment in `ci.yml` -- renaming silently detaches the requirement).
+Workflows in `.github/workflows/` are thin wrappers over centralized reusable workflows: `lufox-digital/typo3-ci-workflows` (ci, e2e, release, republish, security) and `lufox-digital/.github` (CodeQL, betterleaks, zizmor, community automation). The per-repo test matrix lives in `.github/workflows/ci.yml`; CGL and coverage cell selection are decided by the central workflow. Keep the aggregate `E2E required` check in sync with the default branch ruleset.
 
-**CI matrix**: PHP 8.2/8.3/8.4/8.5/8.6 x TYPO3 ^13.4.21/^14.3 (10 build combinations); E2E: TYPO3 v13/v14 x setup variants `fsc`/`core-only`/`bootstrap` = 6 blocking contexts.
+**CI matrix**: PHP 8.2/8.3/8.4/8.5/8.6 x TYPO3 ^13.4.21/^14.3 (10 build combinations); PRs run the Rustwright frontend suite on TYPO3 13 with FSC. Only the merge queue runs all six Chromium jobs across TYPO3 13 and 14 with FSC, core-only and Bootstrap.
 
 ## Code Quality Standards
 

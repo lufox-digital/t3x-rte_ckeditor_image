@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers/frontend';
 import { gotoFrontendPage } from './helpers/typo3-backend';
 
 /**
@@ -23,7 +23,7 @@ import { gotoFrontendPage } from './helpers/typo3-backend';
  * @see https://github.com/netresearch/t3x-rte_ckeditor_image/issues/863
  */
 test.describe('Figure Resize Width (#863)', () => {
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ frontend: page }) => {
     await gotoFrontendPage(page);
   });
 
@@ -49,7 +49,7 @@ test.describe('Figure Resize Width (#863)', () => {
     }, alt);
   }
 
-  test('percentage resize with caption renders at the stored fraction', async ({ page }) => {
+  test('percentage resize with caption renders at the stored fraction', async ({ frontend: page }) => {
     const ratio = await relativeWidth(page, 'Resize Percent Caption');
 
     // Stored as width:25%. Before the fix this rendered at the full container
@@ -58,7 +58,7 @@ test.describe('Figure Resize Width (#863)', () => {
     expect(ratio).toBeLessThan(0.3);
   });
 
-  test('percentage resize without caption renders at the stored fraction', async ({ page }) => {
+  test('percentage resize without caption renders at the stored fraction', async ({ frontend: page }) => {
     // No caption means no <figure> wrapper is emitted (see #595), so the width
     // has to travel on the <img> instead.
     const ratio = await relativeWidth(page, 'Resize Percent No Caption');
@@ -67,7 +67,7 @@ test.describe('Figure Resize Width (#863)', () => {
     expect(ratio).toBeLessThan(0.3);
   });
 
-  test('image fills its resized figure instead of overflowing it', async ({ page }) => {
+  test('image fills its resized figure instead of overflowing it', async ({ frontend: page }) => {
     // The <img> keeps its intrinsic width attribute (400). Without a width:100%
     // on the image, a figure narrowed to 25% would simply be overflowed.
     const overflow = await page.evaluate(() => {
@@ -83,7 +83,7 @@ test.describe('Figure Resize Width (#863)', () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 
-  test('resized image keeps its aspect ratio', async ({ page }) => {
+  test('resized image keeps its aspect ratio', async ({ frontend: page }) => {
     // width/height attributes are 400x300. A relative width without height:auto
     // would keep the height pinned at 300 and squash the image.
     const ratio = await page.evaluate(() => {
@@ -101,7 +101,7 @@ test.describe('Figure Resize Width (#863)', () => {
     expect(ratio).toBeLessThan(1.5);
   });
 
-  test('pixel resize renders at the stored pixel width', async ({ page }) => {
+  test('pixel resize renders at the stored pixel width', async ({ frontend: page }) => {
     const width = await page.evaluate(() => {
       const img = document.querySelector<HTMLImageElement>('img[alt="Resize Pixels Caption"]');
       const figure = img?.closest('figure');
@@ -116,7 +116,7 @@ test.describe('Figure Resize Width (#863)', () => {
     expect(width).toBeLessThan(130);
   });
 
-  test('resized linked image keeps both its width and its link', async ({ page }) => {
+  test('resized linked image keeps both its width and its link', async ({ frontend: page }) => {
     const ratio = await relativeWidth(page, 'Resize Linked');
 
     expect(ratio).toBeGreaterThan(0.2);
@@ -127,7 +127,7 @@ test.describe('Figure Resize Width (#863)', () => {
     expect(await link.first().getAttribute('href')).toContain('typo3.org');
   });
 
-  test('image that was never resized renders at its intrinsic width', async ({ page }) => {
+  test('image that was never resized renders at its intrinsic width', async ({ frontend: page }) => {
     // No author width, so the figure is bounded only by the computed max-width
     // (the 400px intrinsic width from #667) and must gain no width declaration.
     const figure = await page.evaluate(() => {
@@ -149,7 +149,7 @@ test.describe('Figure Resize Width (#863)', () => {
     expect(figure.style).not.toMatch(/(^|;)\s*width\s*:/);
   });
 
-  test('unsafe declarations from the stored style never reach the output', async ({ page }) => {
+  test('unsafe declarations from the stored style never reach the output', async ({ frontend: page }) => {
     const style = await page.evaluate(() => {
       const img = document.querySelector<HTMLImageElement>('img[alt="Resize Unsafe Style"]');
       const figure = img?.closest('figure');
@@ -162,7 +162,7 @@ test.describe('Figure Resize Width (#863)', () => {
     expect(style).not.toContain('url(');
   });
 
-  test('page contains no leaked Fluid expressions', async ({ page }) => {
+  test('page contains no leaked Fluid expressions', async ({ frontend: page }) => {
     // A malformed inline f:if renders verbatim into the HTML rather than
     // failing, so the rendered document is the only place it shows up.
     const html = await page.content();

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, expectElement } from './helpers/frontend';
 import { gotoFrontendPage } from './helpers/typo3-backend';
 
 /**
@@ -23,7 +23,7 @@ import { gotoFrontendPage } from './helpers/typo3-backend';
  *   3. Popup configuration from lib.contentElement.settings.media.popup
  */
 test.describe('Click-to-Enlarge Functionality', () => {
-  test('images are wrapped in popup links', async ({ page }) => {
+  test('images are wrapped in popup links', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Extension transforms data-htmlarea-zoom images into popup links
@@ -35,14 +35,14 @@ test.describe('Click-to-Enlarge Functionality', () => {
     expect(count, 'Expected popup images in demo content').toBeGreaterThan(0);
 
     // Should have at least one popup link with an image
-    await expect(popupLinks.first()).toBeVisible();
+    await expectElement(popupLinks.first()).toBeVisible();
 
     // Verify the link contains an image
     const imgInLink = popupLinks.first().locator('img');
-    await expect(imgInLink).toBeVisible();
+    await expectElement(imgInLink).toBeVisible();
   });
 
-  test('images are processed by ImageRenderingService', async ({ page }) => {
+  test('images are processed by ImageRenderingService', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find popup links - their presence proves ImageRenderingService ran
@@ -52,18 +52,18 @@ test.describe('Click-to-Enlarge Functionality', () => {
 
     expect(count, 'Expected popup images in demo content').toBeGreaterThan(0);
 
-    await expect(popupLinks.first()).toBeVisible();
+    await expectElement(popupLinks.first()).toBeVisible();
 
     // Verify the link wraps an image
     const imgInLink = popupLinks.first().locator('img');
-    await expect(imgInLink).toBeVisible();
+    await expectElement(imgInLink).toBeVisible();
 
     // Check the link has a valid href
     const href = await popupLinks.first().getAttribute('href');
     expect(href).toBeTruthy();
   });
 
-  test('click-to-enlarge link structure', async ({ page }) => {
+  test('click-to-enlarge link structure', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find popup links
@@ -73,7 +73,7 @@ test.describe('Click-to-Enlarge Functionality', () => {
     expect(count, 'Expected popup images in demo content').toBeGreaterThan(0);
 
     const firstLink = popupLinks.first();
-    await expect(firstLink).toBeVisible();
+    await expectElement(firstLink).toBeVisible();
 
     // Verify href points to image file
     const href = await firstLink.getAttribute('href');
@@ -86,7 +86,7 @@ test.describe('Click-to-Enlarge Functionality', () => {
 
     // Verify link contains an image
     const img = firstLink.locator('img');
-    await expect(img).toBeVisible();
+    await expectElement(img).toBeVisible();
 
     // Image should have src pointing to fileadmin
     const imgSrc = await img.getAttribute('src');
@@ -94,7 +94,7 @@ test.describe('Click-to-Enlarge Functionality', () => {
     expect(imgSrc).toMatch(/(fileadmin|_processed_)/);
   });
 
-  test('ImageRenderingService processed the image correctly', async ({ page }) => {
+  test('ImageRenderingService processed the image correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find images inside popup links
@@ -103,7 +103,7 @@ test.describe('Click-to-Enlarge Functionality', () => {
 
     expect(count, 'Expected popup images in demo content').toBeGreaterThan(0);
 
-    await expect(imagesInPopupLinks.first()).toBeVisible();
+    await expectElement(imagesInPopupLinks.first()).toBeVisible();
 
     // Get the image src - should be a valid image path
     const src = await imagesInPopupLinks.first().getAttribute('src');
@@ -113,7 +113,7 @@ test.describe('Click-to-Enlarge Functionality', () => {
     expect(src).toMatch(/(fileadmin|_processed_)/);
   });
 
-  test('multiple images all have popup functionality', async ({ page }) => {
+  test('multiple images all have popup functionality', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const popupLinks = page.locator('a[data-popup="true"]');
@@ -123,16 +123,16 @@ test.describe('Click-to-Enlarge Functionality', () => {
     if (count > 1) {
       for (let i = 0; i < count; i++) {
         const link = popupLinks.nth(i);
-        await expect(link).toHaveAttribute('data-popup', 'true');
+        await expectElement(link).toHaveAttribute('data-popup', 'true');
 
         // Each should contain an image
         const img = link.locator('img');
-        await expect(img).toBeVisible();
+        await expectElement(img).toBeVisible();
       }
     }
   });
 
-  test('images without data-htmlarea-zoom are NOT wrapped in popup links', async ({ page }) => {
+  test('images without data-htmlarea-zoom are NOT wrapped in popup links', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find all images on the page
@@ -179,7 +179,7 @@ test.describe('Caption Rendering (Whitespace Artifact Prevention)', () => {
    *
    * @see https://github.com/netresearch/t3x-rte_ckeditor_image/pull/482
    */
-  test('figure elements do not contain p nbsp artifacts', async ({ page }) => {
+  test('figure elements do not contain p nbsp artifacts', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find all figure elements (images with captions)
@@ -214,7 +214,7 @@ test.describe('Caption Rendering (Whitespace Artifact Prevention)', () => {
     }
   });
 
-  test('images with captions render with figcaption', async ({ page }) => {
+  test('images with captions render with figcaption', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find figures with figcaption
@@ -232,7 +232,7 @@ test.describe('Caption Rendering (Whitespace Artifact Prevention)', () => {
 });
 
 test.describe('TypoScript Configuration Verification', () => {
-  test('page renders without TypoScript errors', async ({ page }) => {
+  test('page renders without TypoScript errors', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Should not contain TYPO3 error messages
@@ -241,7 +241,7 @@ test.describe('TypoScript Configuration Verification', () => {
     expect(content).not.toContain('TypoScript configuration error');
   });
 
-  test('lib.parseFunc_RTE.tags.img is active', async ({ page }) => {
+  test('lib.parseFunc_RTE.tags.img is active', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // If parseFunc_RTE.tags.img is NOT configured, images with data-htmlarea-zoom
@@ -263,7 +263,7 @@ test.describe('TypoScript Configuration Verification', () => {
     // Verify each popup link contains an image
     for (let i = 0; i < popupCount; i++) {
       const img = popupLinks.nth(i).locator('img');
-      await expect(img).toBeVisible();
+      await expectElement(img).toBeVisible();
     }
   });
 });

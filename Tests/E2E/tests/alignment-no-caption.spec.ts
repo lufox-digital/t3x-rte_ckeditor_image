@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, expectElement } from './helpers/frontend';
 import { gotoFrontendPage } from './helpers/typo3-backend';
 
 /**
@@ -23,41 +23,41 @@ import { gotoFrontendPage } from './helpers/typo3-backend';
  * @see https://github.com/netresearch/t3x-rte_ckeditor_image/issues/595
  */
 test.describe('Alignment Without Caption (#595)', () => {
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ frontend: page }) => {
     await gotoFrontendPage(page);
   });
 
-  test('image-left without caption renders as bare <img>, not <figure>', async ({ page }) => {
+  test('image-left without caption renders as bare <img>, not <figure>', async ({ frontend: page }) => {
     const img = page.locator('img[alt="Align Left No Caption"]');
     expect(await img.count(), 'Expected left-aligned image without caption (CE 12)').toBeGreaterThan(0);
 
-    await expect(img.first()).toBeVisible();
+    await expectElement(img.first()).toBeVisible();
 
     // Should have the alignment class on the <img> element
-    await expect(img.first()).toHaveAttribute('class', /image-left/);
+    await expectElement(img.first()).toHaveAttribute('class', /image-left/);
 
     // Should NOT be wrapped in a <figure> element
     const figure = img.first().locator('xpath=ancestor::figure');
     expect(await figure.count(), 'Aligned image without caption should NOT be in a <figure>').toBe(0);
   });
 
-  test('image-center without caption renders as bare <img>, not <figure>', async ({ page }) => {
+  test('image-center without caption renders as bare <img>, not <figure>', async ({ frontend: page }) => {
     const img = page.locator('img[alt="Align Center No Caption"]');
     expect(await img.count(), 'Expected center-aligned image without caption (CE 12)').toBeGreaterThan(0);
 
-    await expect(img.first()).toBeVisible();
-    await expect(img.first()).toHaveAttribute('class', /image-center/);
+    await expectElement(img.first()).toBeVisible();
+    await expectElement(img.first()).toHaveAttribute('class', /image-center/);
 
     const figure = img.first().locator('xpath=ancestor::figure');
     expect(await figure.count(), 'Aligned image without caption should NOT be in a <figure>').toBe(0);
   });
 
-  test('image-right without caption renders as bare <img>, not <figure>', async ({ page }) => {
+  test('image-right without caption renders as bare <img>, not <figure>', async ({ frontend: page }) => {
     const img = page.locator('img[alt="Align Right No Caption"]');
     expect(await img.count(), 'Expected right-aligned image without caption (CE 12)').toBeGreaterThan(0);
 
-    await expect(img.first()).toBeVisible();
-    await expect(img.first()).toHaveAttribute('class', /image-right/);
+    await expectElement(img.first()).toBeVisible();
+    await expectElement(img.first()).toHaveAttribute('class', /image-right/);
 
     const figure = img.first().locator('xpath=ancestor::figure');
     expect(await figure.count(), 'Aligned image without caption should NOT be in a <figure>').toBe(0);
@@ -65,11 +65,11 @@ test.describe('Alignment Without Caption (#595)', () => {
 });
 
 test.describe('Alignment With Caption (#595)', () => {
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ frontend: page }) => {
     await gotoFrontendPage(page);
   });
 
-  test('image-left with caption renders as <figure> with figcaption', async ({ page }) => {
+  test('image-left with caption renders as <figure> with figcaption', async ({ frontend: page }) => {
     const img = page.locator('img[alt="Align Left With Caption"]');
     expect(await img.count(), 'Expected left-aligned captioned image (CE 13)').toBeGreaterThan(0);
 
@@ -88,7 +88,7 @@ test.describe('Alignment With Caption (#595)', () => {
     expect(captionText?.trim()).toBe('Left caption');
   });
 
-  test('image-center with caption renders as <figure> with figcaption', async ({ page }) => {
+  test('image-center with caption renders as <figure> with figcaption', async ({ frontend: page }) => {
     const img = page.locator('img[alt="Align Center With Caption"]');
     expect(await img.count(), 'Expected center-aligned captioned image (CE 13)').toBeGreaterThan(0);
 
@@ -103,7 +103,7 @@ test.describe('Alignment With Caption (#595)', () => {
     expect(captionText?.trim()).toBe('Center caption');
   });
 
-  test('image-right with caption renders as <figure> with figcaption', async ({ page }) => {
+  test('image-right with caption renders as <figure> with figcaption', async ({ frontend: page }) => {
     const img = page.locator('img[alt="Align Right With Caption"]');
     expect(await img.count(), 'Expected right-aligned captioned image (CE 13)').toBeGreaterThan(0);
 
@@ -118,7 +118,7 @@ test.describe('Alignment With Caption (#595)', () => {
     expect(captionText?.trim()).toBe('Right caption');
   });
 
-  test('alignment class is on <figure> not <img> when caption is present', async ({ page }) => {
+  test('alignment class is on <figure> not <img> when caption is present', async ({ frontend: page }) => {
     // When a caption is present, the alignment class should move to <figure>
     // and NOT remain on the <img> element (TagInFigure partial excludes class)
     const img = page.locator('img[alt="Align Left With Caption"]');

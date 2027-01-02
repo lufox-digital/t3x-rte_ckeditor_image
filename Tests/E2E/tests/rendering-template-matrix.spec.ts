@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, expectElement } from './helpers/frontend';
 import { templateTestImage } from './helpers/selectors';
 import { gotoFrontendPage } from './helpers/typo3-backend';
 
@@ -24,18 +24,18 @@ import { gotoFrontendPage } from './helpers/typo3-backend';
  * These tests catch template selection bugs and Fluid rendering issues.
  */
 test.describe('Rendering Template Matrix', () => {
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ frontend: page }) => {
     await gotoFrontendPage(page);
   });
 
-  test('Standalone template: bare <img> without wrapper', async ({ page }) => {
+  test('Standalone template: bare <img> without wrapper', async ({ frontend: page }) => {
     const img = page.locator(templateTestImage('Standalone'));
     expect(await img.count(), 'Expected Standalone template image (CE 14)').toBeGreaterThan(0);
 
-    await expect(img.first()).toBeVisible();
+    await expectElement(img.first()).toBeVisible();
 
     // Should have standard attributes
-    await expect(img.first()).toHaveAttribute('alt', 'Template Standalone');
+    await expectElement(img.first()).toHaveAttribute('alt', 'Template Standalone');
     const src = await img.first().getAttribute('src');
     expect(src).toMatch(/(fileadmin|_processed_)/);
 
@@ -48,11 +48,11 @@ test.describe('Rendering Template Matrix', () => {
     expect(await link.count()).toBe(0);
   });
 
-  test('WithCaption template: <figure><img><figcaption>', async ({ page }) => {
+  test('WithCaption template: <figure><img><figcaption>', async ({ frontend: page }) => {
     const img = page.locator(templateTestImage('WithCaption'));
     expect(await img.count(), 'Expected WithCaption template image (CE 15)').toBeGreaterThan(0);
 
-    await expect(img.first()).toBeVisible();
+    await expectElement(img.first()).toBeVisible();
 
     // Should be inside a <figure>
     const figure = img.first().locator('xpath=ancestor::figure');
@@ -73,11 +73,11 @@ test.describe('Rendering Template Matrix', () => {
     expect(await link.count()).toBe(0);
   });
 
-  test('Link template: <a href="..."><img>', async ({ page }) => {
+  test('Link template: <a href="..."><img>', async ({ frontend: page }) => {
     const img = page.locator(templateTestImage('Link'));
     expect(await img.count(), 'Expected Link template image (CE 16)').toBeGreaterThan(0);
 
-    await expect(img.first()).toBeVisible();
+    await expectElement(img.first()).toBeVisible();
 
     // Should be inside an <a>
     const link = img.first().locator('xpath=ancestor::a');
@@ -97,11 +97,11 @@ test.describe('Rendering Template Matrix', () => {
     expect(await figure.count()).toBe(0);
   });
 
-  test('LinkWithCaption template: <figure><a><img></a><figcaption>', async ({ page }) => {
+  test('LinkWithCaption template: <figure><a><img></a><figcaption>', async ({ frontend: page }) => {
     const img = page.locator(templateTestImage('LinkWithCaption'));
     expect(await img.count(), 'Expected LinkWithCaption template image (CE 17)').toBeGreaterThan(0);
 
-    await expect(img.first()).toBeVisible();
+    await expectElement(img.first()).toBeVisible();
 
     // Should be inside a <figure>
     const figure = img.first().locator('xpath=ancestor::figure');
@@ -126,17 +126,17 @@ test.describe('Rendering Template Matrix', () => {
     expect(captionText?.trim()).toBe('Linked caption text');
   });
 
-  test('Popup template: <a data-popup="true"><img>', async ({ page }) => {
+  test('Popup template: <a data-popup="true"><img>', async ({ frontend: page }) => {
     const img = page.locator(templateTestImage('Popup'));
     expect(await img.count(), 'Expected Popup template image (CE 18)').toBeGreaterThan(0);
 
-    await expect(img.first()).toBeVisible();
+    await expectElement(img.first()).toBeVisible();
 
     // Should be inside an <a> with data-popup="true"
     const link = img.first().locator('xpath=ancestor::a');
     expect(await link.count(), 'Image should be wrapped in popup <a>').toBeGreaterThan(0);
 
-    await expect(link.first()).toHaveAttribute('data-popup', 'true');
+    await expectElement(link.first()).toHaveAttribute('data-popup', 'true');
 
     // Should have lightbox rel attribute
     const rel = await link.first().getAttribute('rel');
@@ -147,11 +147,11 @@ test.describe('Rendering Template Matrix', () => {
     expect(await figure.count()).toBe(0);
   });
 
-  test('PopupWithCaption template: <figure><a data-popup><img></a><figcaption>', async ({ page }) => {
+  test('PopupWithCaption template: <figure><a data-popup><img></a><figcaption>', async ({ frontend: page }) => {
     const img = page.locator(templateTestImage('PopupWithCaption'));
     expect(await img.count(), 'Expected PopupWithCaption template image (CE 19)').toBeGreaterThan(0);
 
-    await expect(img.first()).toBeVisible();
+    await expectElement(img.first()).toBeVisible();
 
     // Should be inside a <figure>
     const figure = img.first().locator('xpath=ancestor::figure');
@@ -161,7 +161,7 @@ test.describe('Rendering Template Matrix', () => {
     const link = img.first().locator('xpath=ancestor::a');
     expect(await link.count(), 'Image should be wrapped in popup <a>').toBeGreaterThan(0);
 
-    await expect(link.first()).toHaveAttribute('data-popup', 'true');
+    await expectElement(link.first()).toHaveAttribute('data-popup', 'true');
 
     const rel = await link.first().getAttribute('rel');
     expect(rel).toMatch(/lightbox/);

@@ -13,16 +13,16 @@ import { loginToBackend, BASE_URL } from './helpers/typo3-backend';
  * backend previews for Content Blocks elements containing RTE images.
  *
  * Prerequisites:
- *   - friendsoftypo3/content-blocks must be installed (-c flag)
+ *   - friendsoftypo3/content-blocks must be installed
  *   - The netresearch/rte-image-demo Content Block must be registered
  *   - Test content with CType 'netresearch_rteimagedemo' on page uid=3
  *
- * Run with:
- *   Build/Scripts/runTests.sh -s e2e -t 13 -c "friendsoftypo3/content-blocks" -- tests/content-blocks-preview.spec.ts
+ * From Tests/E2E with BASE_URL and the backend credentials set for that site:
+ *   CONTENT_BLOCKS_ENABLED=1 npm run test:chromium -- tests/content-blocks-preview.spec.ts
  */
 
 test.describe('Content Blocks Backend Preview', () => {
-  test.skip(!process.env.CONTENT_BLOCKS_ENABLED, 'Requires Content Blocks (use -c "friendsoftypo3/content-blocks")');
+  test.skip(!process.env.CONTENT_BLOCKS_ENABLED, 'Requires a Content Blocks fixture site and CONTENT_BLOCKS_ENABLED=1');
 
   test.beforeEach(async ({ page }) => {
     await loginToBackend(page);

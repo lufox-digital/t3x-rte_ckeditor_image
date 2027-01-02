@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, expectElement, Page } from './helpers/frontend';
 import { gotoFrontendPage } from './helpers/typo3-backend';
 
 /**
@@ -37,7 +37,7 @@ async function testImageStyle(
   expect(count, `Expected elements matching ${selector} in demo content`).toBeGreaterThan(0);
 
   const firstElement = elements.first();
-  await expect(firstElement).toBeVisible();
+  await expectElement(firstElement).toBeVisible();
 
   const actualValue = await firstElement.evaluate(
     (el, prop) => getComputedStyle(el).getPropertyValue(prop),
@@ -49,7 +49,7 @@ async function testImageStyle(
 }
 
 test.describe('Image Style/Alignment Functionality', () => {
-  test('images with alignment classes render correctly', async ({ page }) => {
+  test('images with alignment classes render correctly', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Find any images with style classes
@@ -66,10 +66,10 @@ test.describe('Image Style/Alignment Functionality', () => {
     expect(count, 'Expected styled images in demo content').toBeGreaterThan(0);
 
     // Verify at least one styled element is visible
-    await expect(styledImages.first()).toBeVisible();
+    await expectElement(styledImages.first()).toBeVisible();
   });
 
-  test('image-left class applies float left styling', async ({ page }) => {
+  test('image-left class applies float left styling', async ({ frontend: page }) => {
     await testImageStyle(
       page,
       'img.image-left, figure.image-left',
@@ -78,7 +78,7 @@ test.describe('Image Style/Alignment Functionality', () => {
     );
   });
 
-  test('image-right class applies float right styling', async ({ page }) => {
+  test('image-right class applies float right styling', async ({ frontend: page }) => {
     await testImageStyle(
       page,
       'img.image-right, figure.image-right',
@@ -87,7 +87,7 @@ test.describe('Image Style/Alignment Functionality', () => {
     );
   });
 
-  test('image-center class applies center alignment styling', async ({ page }) => {
+  test('image-center class applies center alignment styling', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     const centerImages = page.locator('img.image-center, figure.image-center');
@@ -96,7 +96,7 @@ test.describe('Image Style/Alignment Functionality', () => {
     expect(count, 'Expected center-aligned images in demo content').toBeGreaterThan(0);
 
     const firstCenter = centerImages.first();
-    await expect(firstCenter).toBeVisible();
+    await expectElement(firstCenter).toBeVisible();
 
     // Verify display block and auto margins (centering)
     const display = await firstCenter.evaluate(el => getComputedStyle(el).display);
@@ -107,7 +107,7 @@ test.describe('Image Style/Alignment Functionality', () => {
     expect(marginLeft).toBe(marginRight); // Both should be 'auto' or equal computed value
   });
 
-  test('image-block class applies block display styling', async ({ page }) => {
+  test('image-block class applies block display styling', async ({ frontend: page }) => {
     await testImageStyle(
       page,
       'img.image-block, figure.image-block',
@@ -116,7 +116,7 @@ test.describe('Image Style/Alignment Functionality', () => {
     );
   });
 
-  test('image-inline class applies inline display styling', async ({ page }) => {
+  test('image-inline class applies inline display styling', async ({ frontend: page }) => {
     // Allow both 'inline' and 'inline-block' as browsers may compute
     // differently based on CSS factors (e.g., if dimensions are set)
     await testImageStyle(
@@ -127,7 +127,7 @@ test.describe('Image Style/Alignment Functionality', () => {
     );
   });
 
-  test('image alignment CSS is loaded on page', async ({ page }) => {
+  test('image alignment CSS is loaded on page', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Check if image-alignment.css styles are active by looking for
@@ -156,12 +156,12 @@ test.describe('Image Style/Alignment Functionality', () => {
 });
 
 test.describe('Responsive Image Alignment', () => {
+  test.use({ viewport: { width: 400, height: 900 } });
   // Below 768px, image-alignment.css turns left/right aligned images and
   // figures into centered blocks. The img and figure base rules have a higher
   // specificity than a bare class, so the override must name them too (#1015).
   for (const selector of ['img.image-left', 'img.image-right', 'figure.image-left', 'figure.image-right']) {
-    test(`${selector} stops floating on a narrow viewport`, async ({ page }) => {
-      await page.setViewportSize({ width: 400, height: 900 });
+    test(`${selector} stops floating on a narrow viewport`, async ({ frontend: page }) => {
       await gotoFrontendPage(page);
 
       const elements = page.locator(selector);
@@ -180,7 +180,7 @@ test.describe('Responsive Image Alignment', () => {
 });
 
 test.describe('Image Style Class Preservation', () => {
-  test('style classes are preserved through rendering pipeline', async ({ page }) => {
+  test('style classes are preserved through rendering pipeline', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Get all images that should have style classes
@@ -203,7 +203,7 @@ test.describe('Image Style Class Preservation', () => {
     }
   });
 
-  test('figure elements preserve style classes', async ({ page }) => {
+  test('figure elements preserve style classes', async ({ frontend: page }) => {
     await gotoFrontendPage(page);
 
     // Get figures with style classes
@@ -226,7 +226,7 @@ test.describe('Image Style Class Preservation', () => {
 
       // Assert figure contains an image
       const img = figure.locator('img');
-      await expect(img).toBeVisible();
+      await expectElement(img).toBeVisible();
     }
   });
 });
@@ -268,7 +268,7 @@ test.describe('Style Dropdown Documentation', () => {
    *
    * @see https://github.com/netresearch/t3x-rte_ckeditor_image/issues/501
    */
-  test('verify extension provides image styling capability', async ({ page }) => {
+  test('verify extension provides image styling capability', async ({ frontend: page }) => {
     // This test verifies the page loads without errors
     // The actual styling is applied in the CKEditor backend
     await gotoFrontendPage(page);
